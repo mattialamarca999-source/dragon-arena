@@ -1,0 +1,10 @@
+oggi           partite 3000 | super a testa/partita 5.91 | prima super 12s | durata 101s | vittorie 46.5-54.2% | lati 50.5% | bloccate 0
+   ciclope 46.5  dracula 47.3  dragonero 47.9  lupo 48.1  medusa 48.3  goblin 48.6  strega 48.9  babajaga 48.9  orco 49.2  gigante 49.8  reginanevi 49.9  morgana 50.7  barbablu 50.8  reginacattiva 51.7  mangiafuoco 51.7  uncino 53.3  fantasma 53.5  tremotino 54.2
+ogni 90s       partite 3000 | super a testa/partita 6.53 | prima super 11s | durata 101s | vittorie 45.2-55.2% | lati 49.6% | bloccate 0
+   dracula 45.2  ciclope 45.7  morgana 46.5  babajaga 47.0  dragonero 47.5  medusa 48.3  fantasma 49.1  lupo 49.3  goblin 49.3  reginacattiva 49.6  tremotino 51.8  strega 51.8  barbablu 51.8  orco 51.8  uncino 51.9  gigante 52.3  reginanevi 54.5  mangiafuoco 55.2
+ogni 60s       partite 3000 | super a testa/partita 6.86 | prima super 10s | durata 101s | vittorie 47.0-55.4% | lati 50.7% | bloccate 0
+   ciclope 47.0  dragonero 47.3  strega 47.5  babajaga 47.6  medusa 47.6  dracula 47.6  fantasma 48.8  gigante 48.9  goblin 48.9  morgana 49.7  tremotino 49.9  lupo 50.0  uncino 50.5  reginacattiva 51.4  barbablu 51.9  mangiafuoco 53.7  orco 54.1  reginanevi 55.4
+ogni 45s       partite 3000 | super a testa/partita 7.18 | prima super 9s | durata 101s | vittorie 46.3-54.5% | lati 49.7% | bloccate 0
+   ciclope 46.3  dracula 46.5  medusa 46.6  babajaga 47.5  strega 47.6  fantasma 48.5  tremotino 49.4  dragonero 49.7  gigante 49.9  morgana 50.2  lupo 50.5  uncino 50.5  reginacattiva 50.7  goblin 51.0  barbablu 51.2  reginanevi 54.0  mangiafuoco 54.4  orco 54.5
+ogni 30s       partite 3000 | super a testa/partita 7.82 | prima super 8s | durata 102s | vittorie 43.7-56.1% | lati 49.4% | bloccate 0
+   ciclope 43.7  fantasma 45.1  babajaga 46.1  dragonero 47.4  dracula 48.3  morgana 48.3  gigante 48.6  goblin 49.1  medusa 49.5  barbablu 49.6  tremotino 50.0  lupo 51.1  strega 52.2  uncino 52.3  orco 52.3  mangiafuoco 54.0  reginacattiva 54.3  reginanevi 56.1

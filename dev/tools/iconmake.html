@@ -1,0 +1,16 @@
+<!doctype html><html><head><style>@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff) format("woff")}body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="512" height="512"></canvas>
+<script src="arena/ng.js"></script><script>
+document.fonts.load('80px "Lilita One"').then(() => {
+  const c = document.getElementById('c'), g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 200, 20, 256, 256, 360); gr.addColorStop(0, '#7b3fb3'); gr.addColorStop(1, '#0d0a18'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  // prato a quadretti in basso, come l'arena
+  g.save(); g.beginPath(); g.ellipse(256, 372, 230, 70, 0, 0, 7); g.clip(); for (let y = 290; y < 460; y += 34) for (let x = 0; x < 512; x += 34) { g.fillStyle = ((x + y) / 34) & 1 ? '#6fae48' : '#77b64f'; g.fillRect(x, y, 34, 34); } g.restore();
+  g.strokeStyle = '#1c1a24'; g.lineWidth = 6; g.beginPath(); g.ellipse(256, 372, 230, 70, 0, 0, 7); g.stroke();
+  const dh = (k, x, y, h, flip) => { const s = h / NG_H[k]; g.save(); g.translate(x, y); g.scale(flip ? -s : s, s); NG.draw(k, g, { t: .3, id: 1 }); g.restore(); };
+  g.fillStyle = 'rgba(0,0,0,.35)'; for (const [x, y] of [[138, 392], [382, 392]]) { g.beginPath(); g.ellipse(x, y, 70, 16, 0, 0, 7); g.fill(); }
+  dh('lupo', 138, 392, 245, false); dh('goblin', 382, 392, 205, true);
+  g.font = '112px "Lilita One"'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 18; g.strokeStyle = '#1c1a24'; g.strokeText('ARENA', 256, 140); g.fillStyle = '#ff6a2a'; g.fillText('ARENA', 256, 140);
+  window.done = 1;
+});
+</script></body></html>

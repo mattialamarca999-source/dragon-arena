@@ -1,0 +1,6 @@
+const {chromium}=require('/home/claude/.npm-global/lib/node_modules/@playwright/mcp/node_modules/playwright-core');const {spawn}=require('child_process');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file:///home/claude/toon/film.html');await p.evaluate(()=>document.fonts.ready);const T=await p.evaluate(()=>TOT);
+if(process.argv[2]==='still'){for(const [i,t] of process.argv.slice(3).entries())fs.writeFileSync(`/tmp/st${i}.jpg`,Buffer.from((await p.evaluate(t=>grab(t),+t)).split(',')[1],'base64'));console.log('tot',T);await b.close();return}
+const n=Math.floor(T*60),f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','60','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart','preview-cattivi-cartone.mp4'],{stdio:['pipe','inherit','inherit']});
+for(let i=0;i<n;i+=20){const a=await p.evaluate(([i,n])=>{const o=[];for(let j=i;j<Math.min(n,i+20);j++)o.push(grab(j/60).split(',')[1]);return o},[i,n]);for(const s of a)if(!f.stdin.write(Buffer.from(s,'base64')))await new Promise(r=>f.stdin.once('drain',r))}
+f.stdin.end();await new Promise(r=>f.on('close',r));console.log('fotogrammi',n);await b.close()})();

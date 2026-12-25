@@ -1,0 +1,28 @@
+PRIMA          partite 6000 | super a testa/partita 6.84 | prima super 10s | durata 101s | vittorie 45.8-54.2% | lati 50.4% | bloccate 0
+   ciclope 45.8  fantasma 46.1  babajaga 47.3  medusa 47.5  goblin 47.9  dragonero 49.0  dracula 49.1  lupo 49.4  strega 49.5  tremotino 50.2  gigante 50.9  morgana 51.1  reginacattiva 51.5  orco 51.5  barbablu 52.3  reginanevi 52.6  mangiafuoco 53.3  uncino 54.2
+giro 1         partite 6000 | super a testa/partita 6.81 | prima super 10s | durata 101s | vittorie 46.0-54.7% | lati 49.6% | bloccate 0
+giro 2         partite 6000 | super a testa/partita 6.85 | prima super 10s | durata 101s | vittorie 45.4-54.0% | lati 49.4% | bloccate 0
+giro 3         partite 6000 | super a testa/partita 6.87 | prima super 10s | durata 101s | vittorie 45.4-53.0% | lati 49.0% | bloccate 0
+giro 4         partite 6000 | super a testa/partita 6.86 | prima super 10s | durata 101s | vittorie 46.6-53.1% | lati 49.0% | bloccate 0
+giro 5         partite 6000 | super a testa/partita 6.86 | prima super 10s | durata 101s | vittorie 47.8-51.9% | lati 50.5% | bloccate 0
+DOPO (semi mai visti) partite 12000 | super a testa/partita 6.87 | prima super 10s | durata 101s | vittorie 47.0-51.3% | lati 49.9% | bloccate 0
+   goblin 47.0  babajaga 48.8  mangiafuoco 49.1  medusa 49.3  dracula 49.3  morgana 49.4  barbablu 49.4  ciclope 49.7  strega 49.9  dragonero 50.2  reginacattiva 50.4  lupo 50.6  gigante 50.7  orco 50.7  uncino 50.9  reginanevi 50.9  fantasma 51.0  tremotino 51.3
+   lupo: vita 6400->6400 danno 1100->1110
+   uncino: vita 4300->4150 danno 430->430
+   goblin: vita 3050->3150 danno 460->460
+   orco: vita 7050->6650 danno 1450->1410
+   babajaga: vita 5250->5600 danno 950->980
+   tremotino: vita 3150->3200 danno 620->620
+   strega: vita 3300->3300 danno 880->890
+   gigante: vita 8650->8450 danno 1750->1750
+   barbablu: vita 4700->4550 danno 360->360
+   ciclope: vita 6100->6600 danno 1300->1350
+   fantasma: vita 4000->4200 danno 1000->1020
+   morgana: vita 3900->4050 danno 1250->1260
+   mangiafuoco: vita 5400->5100 danno 1100->1070
+   dracula: vita 5600->5750 danno 1250->1260
+   reginacattiva: vita 3200->3100 danno 500->500
+   reginanevi: vita 2850->2600 danno 950->910
+   dragonero: vita 5300->5450 danno 820->830
+   medusa: vita 2700->2800 danno 1250->1260
+partite totali 48000

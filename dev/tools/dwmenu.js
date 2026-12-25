@@ -1,0 +1,8 @@
+// foto del menu di Dragon War (con salvataggio finto), con o senza la prova del tasto Dragon Arena
+const { chromium } = require('/home/claude/.npm-global/lib/node_modules/@playwright/mcp/node_modules/playwright-core');
+(async () => { const [w, h, file, mock] = [+(process.argv[2] || 390), +(process.argv[3] || 844), process.argv[4] || '/tmp/dwm.png', process.argv[5] || ''];
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }); const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const q = await ctx.newPage(); const errs = []; q.on('pageerror', e => errs.push(e.message));
+  const old = { seenStory: true, tutorialDone: true, calSeen: '2099-01-01', gold: 4321, ru: 77, ageOk: 1, age: 30 };
+  await q.goto(process.env.DWURL || 'http://localhost:8860/'); await q.evaluate(o => localStorage.setItem('dragonwar_v2', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('dragonwar_v2') || '{}'), o))), old); await q.reload(); await q.waitForTimeout(3000); for (const t of ['Ritira', 'Bene!', 'Chiudi']) { try { await q.getByRole('button', { name: t }).first().click({ timeout: 1500 }); await q.waitForTimeout(700); } catch (e) {} } await q.waitForTimeout(500);
+  if (mock) await q.evaluate(mock); await q.waitForTimeout(300);
+  if (process.env.SCROLL) await q.evaluate(() => { const m = document.getElementById('menu'); m.scrollTop = 9999; window.scrollTo(0, 9999); }); await q.waitForTimeout(300); await q.screenshot({ path: file }); console.log(errs.length ? 'ERRORI ' + errs.join(' | ') : 'nessun errore'); await b.close(); })();
