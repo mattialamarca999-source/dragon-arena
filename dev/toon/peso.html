@@ -1,0 +1,6 @@
+<canvas id=c width=1826 height=824></canvas><script src=ng.js></script><script src=toon.js></script><script>
+const g=c.getContext('2d'),N=['lupo','orco','strega'];
+function giro(f,n){const a=[];for(let i=0;i<n;i++){g.fillStyle='#7b5';g.fillRect(0,0,1826,824);const t0=performance.now();for(let j=0;j<6;j++)f(N[j%3],150+j*290,500,i);g.getImageData(0,0,1,1);a.push(performance.now()-t0)}a.sort((x,y)=>x-y);return[a[n>>1],a[Math.floor(n*.95)]].map(v=>+v.toFixed(2))}
+const H=110,old=(k,x,y,i)=>{const s=H/NG_H[k];g.save();g.translate(x,y);g.scale(s,s);NG.draw(k,g,{walking:true,ph:(i%10)/10*Math.PI*2+.01,t:0,id:1});g.restore()},nu=(k,x,y,i)=>{const s=H/TOON.HGT[k];g.save();g.translate(x,y);g.scale(s,s);TOON.draw(k,g,'corsa',i/60,'nero');g.restore()};
+window.R=()=>{giro(old,60);giro(nu,60);return{vuoto:giro(()=>{},300),vecchi:giro(old,300),nuovi:giro(nu,300)}};
+</script>
