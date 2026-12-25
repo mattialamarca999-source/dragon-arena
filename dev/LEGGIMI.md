@@ -6,6 +6,8 @@ Su Claude c'è anche l'artifact «Dragon Arena» (cartella «Dragon Arena» nel 
 
 > **25 dicembre 2026: Arena ha un repository suo**, `mattialamarca999-source/dragon-arena` → https://mattialamarca999-source.github.io/dragon-arena/ . Il gioco pubblicato sta nella cartella principale, i sorgenti in `dev/`. I progressi (`dwa_save`) restano, perché l'indirizzo di base è lo stesso. La vecchia cartella `/Dragon-war/arena/` resta finché il sito nuovo non è attivo, poi diventa un rinvio. `build.py` scrive ancora i percorsi vecchi (`../audio`, `../fonts`): da adattare alla prossima pubblicazione.
 >
+> **Pubblicare:** il sito esce dal ramo `gh-pages` (acceso il 25 dicembre 2026). Dopo ogni commit su `main`: `git push origin main main:gh-pages`, poi controllare che la pubblicazione risulti `success`.
+>
 > **In corso (aspetta l'OK di Mattia, niente è ancora nel gioco):** grafica cartone con mosse continue (`dev/toon/toon.js`, anteprima `film.html` + `film.js`; stile scelto: contorno nero sottile (4,2), mosse approvate; fatti Lupo, Orco, Strega, Uncino, Goblin, Baba Jaga, Tremotino, mancano 11); Super che sale da sola in 60 s e vita che torna a scatti ogni secondo dopo 3 s (`dev/bilanciamento/sim.js`), statistiche ritoccate in `nuovi.json`.
 
 ## Come si mette in piedi (chat nuova)
