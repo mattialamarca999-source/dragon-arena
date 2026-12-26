@@ -8,7 +8,7 @@ Su Claude c'è anche l'artifact «Dragon Arena» (cartella «Dragon Arena» nel 
 >
 > **Pubblicare:** il sito esce dal ramo `gh-pages` (acceso il 25 dicembre 2026). Dopo ogni commit su `main`: `git push origin main main:gh-pages`, poi controllare che la pubblicazione risulti `success`.
 >
-> **In corso (aspetta l'OK di Mattia, niente è ancora nel gioco):** grafica cartone con mosse continue (`dev/toon/toon.js`, anteprima `film.html` + `film.js`; stile scelto: contorno nero sottile (4,2), mosse approvate; fatti Lupo, Orco, Strega, Uncino, Goblin, Baba Jaga, Tremotino, mancano 11); Super che sale da sola in 60 s e vita che torna a scatti ogni secondo dopo 3 s (`dev/bilanciamento/sim.js`), statistiche ritoccate in `nuovi.json`.
+> **In corso (aspetta l'OK di Mattia, niente è ancora nel gioco):** grafica cartone con mosse continue (`dev/toon/toon.js`, anteprima `film.html` + `film.js`; stile scelto: contorno nero sottile (4,2), mosse approvate; disegnati tutti e 18 (gli ultimi 11 aspettano OK di Mattia), poi da montare nel gioco); Super che sale da sola in 60 s e vita che torna a scatti ogni secondo dopo 3 s (`dev/bilanciamento/sim.js`), statistiche ritoccate in `nuovi2.json`.
 
 ## Come si mette in piedi (chat nuova)
 

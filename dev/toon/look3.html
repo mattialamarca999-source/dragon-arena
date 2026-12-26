@@ -1,0 +1,3 @@
+<body style="margin:0;background:#86c95a"><canvas id=c width=1900 height=1240></canvas><script src=toon.js></script><script>
+const q=new URLSearchParams(location.search).get('k').split(',');const g=c.getContext('2d');let y=265;for(const k of q){let x=130;for(const [a,t] of [['fermo',.4],['corsa',.14],['attacco',.16],['attacco',.25],['super',.6],['super',.84],['colpito',.1]]){g.save();g.translate(x,y);TOON.draw(k,g,a,t,'nero');g.restore();x+=270}y+=1240/q.length-2}
+</script>

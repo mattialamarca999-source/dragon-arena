@@ -1,0 +1,2 @@
+goblin 3300/480 partite 12000 | super a testa/partita 6.91 | prima super 10s | durata 101s | vittorie 47.5-51.1% | lati 49.8% | bloccate 0
+   ciclope 47.5  babajaga 48.9  fantasma 49.2  dracula 49.4  orco 49.5  gigante 49.5  dragonero 49.8  lupo 50.0  medusa 50.2  tremotino 50.2  reginanevi 50.4  morgana 50.4  strega 50.4  uncino 50.5  reginacattiva 50.6  goblin 50.7  barbablu 50.9  mangiafuoco 51.1

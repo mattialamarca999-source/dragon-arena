@@ -1,0 +1,6 @@
+<canvas id=c width=1826 height=824></canvas><script src=ng.js></script><script src=toon.js></script><script>
+const g=c.getContext('2d'),N=Object.keys(TOON.HGT),H=110;
+const old=(k,i)=>{const s=H/NG_H[k];g.save();g.translate(500,500);g.scale(s,s);NG.draw(k,g,{walking:true,ph:(i%10)/10*Math.PI*2+.01,t:0,id:1});g.restore()},nu=(k,i)=>{const s=H/TOON.HGT[k];g.save();g.translate(500,500);g.scale(s,s);TOON.draw(k,g,'corsa',i/60,'nero');g.restore()};
+function m(f,k){const a=[];for(let i=0;i<60;i++){const t0=performance.now();for(let j=0;j<4;j++)f(k,i+j);g.getImageData(500,450,1,1);a.push((performance.now()-t0)/4)}a.sort((x,y)=>x-y);return a[30]}
+window.R=()=>{N.forEach(k=>{m(old,k);m(nu,k)});const o={};N.forEach(k=>o[k]=[+m(old,k).toFixed(2),+m(nu,k).toFixed(2)]);return o};
+</script>
