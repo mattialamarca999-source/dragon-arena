@@ -44,75 +44,75 @@ const blocksShot = v => v === WALL;
 // mine: quanta voglia ha il bot di andare a prendere le uova
 const HEROES = {
   lupo:    { name: 'Lupo', role: 'Assaltatore', rar: 'comune', hp: 6400, spd: 2.85, ammo: 3, reload: .95, cd: .4, h: 1.25, mine: 1,
-             atk: { type: 'melee', range: 2.2, arc: .8, dmg: 1100, what: 'claw' },
+             atk: { type: 'melee', range: 2.2, arc: .8, dmg: 1110, what: 'claw' },
              sup: { type: 'leap', range: 5.5, r: 1.7, dmg: 1300, time: .45, cost: 4000 },
              txt: ['Graffi a corta distanza', 'Balzo sul nemico'] },
-  uncino:  { name: 'Uncino', role: 'Tiratore', rar: 'comune', hp: 4300, spd: 2.4, ammo: 3, reload: 1.3, cd: .4, h: 1.35, mine: 2,
+  uncino:  { name: 'Uncino', role: 'Tiratore', rar: 'comune', hp: 4150, spd: 2.4, ammo: 3, reload: 1.3, cd: .4, h: 1.35, mine: 2,
              atk: { type: 'fan', range: 8, n: 3, spread: .21, speed: 13, dmg: 430, r: .2, what: 'shot' },
              sup: { type: 'anchor', range: 8.5, speed: 16, dmg: 900, r: .3, stun: .4, cost: 3000 },
              txt: ['Pistola a ventaglio', 'Ancora che tira a sé'] },
-  goblin:  { name: 'Goblin', role: 'Disturbatore', rar: 'comune', hp: 3050, spd: 2.65, ammo: 3, reload: 1.45, cd: .4, h: 1.0, mine: 5,
-             atk: { type: 'lob', range: 6.5, r: .9, dmg: 460, time: .6, n: 2, spread: .55, what: 'bomb' },
+  goblin:  { name: 'Goblin', role: 'Disturbatore', rar: 'comune', hp: 3300, spd: 2.65, ammo: 3, reload: 1.45, cd: .4, h: 1.0, mine: 5,
+             atk: { type: 'lob', range: 6.5, r: .9, dmg: 480, time: .6, n: 2, spread: .55, what: 'bomb' },
              sup: { type: 'trap', range: 6, r: 1.6, dmg: 1400, root: 1.2, time: .5, arm: .4, life: 25, max: 2, cost: 3600 },
              txt: ['Bombette a coppia', 'Trappola nascosta'] },
-  orco:    { name: 'Orco', role: 'Carro armato', rar: 'comune', hp: 7050, spd: 2.35, ammo: 3, reload: 1.25, cd: .5, h: 1.5, mine: 0,
-             atk: { type: 'melee', range: 2.0, arc: .85, dmg: 1450, what: 'club' },
+  orco:    { name: 'Orco', role: 'Carro armato', rar: 'comune', hp: 6650, spd: 2.35, ammo: 3, reload: 1.25, cd: .5, h: 1.5, mine: 0,
+             atk: { type: 'melee', range: 2.0, arc: .85, dmg: 1410, what: 'club' },
              sup: { type: 'rage', dur: 5, spd: 1.35, mult: 1.4, heal: 1200, cost: 4600 },
              txt: ['Clava', 'Furia: più veloce e più forte per 5 secondi'] },
-  babajaga: { name: 'Baba Jaga', role: 'Lanciatrice', rar: 'comune', hp: 5250, spd: 2.2, ammo: 3, reload: 1.6, cd: .5, h: 1.6, mine: 2,
-             atk: { type: 'lob', range: 7, r: 1.25, dmg: 950, time: .85, n: 1, what: 'pot' },
+  babajaga: { name: 'Baba Jaga', role: 'Lanciatrice', rar: 'comune', hp: 5600, spd: 2.2, ammo: 3, reload: 1.6, cd: .5, h: 1.6, mine: 2,
+             atk: { type: 'lob', range: 7, r: 1.25, dmg: 980, time: .85, n: 1, what: 'pot' },
              sup: { type: 'leap', range: 6.5, r: 2.3, dmg: 1500, time: .75, cost: 4800 },
              txt: ['Pentolone lanciato', 'Casa che salta e schiaccia'] },
-  tremotino: { name: 'Tremotino', role: 'Disturbatore', rar: 'comune', hp: 3150, spd: 2.95, ammo: 3, reload: 1.25, cd: .4, h: 1.0, mine: 5,
+  tremotino: { name: 'Tremotino', role: 'Disturbatore', rar: 'comune', hp: 3200, spd: 2.95, ammo: 3, reload: 1.25, cd: .4, h: 1.0, mine: 5,
              atk: { type: 'boom', range: 6.5, speed: 13, dmg: 620, r: .25, what: 'spindle' },
              sup: { type: 'quake', r: 2.6, dmg: 1000, push: 1.3, stun: 1.0, cost: 3800 },
              txt: ['Fuso d\'oro che torna indietro', 'Pestata che stordisce'] },
   strega:  { name: 'Strega', role: 'Tiratrice', rar: 'raro', hp: 3300, spd: 2.35, ammo: 3, reload: 1.85, cd: .45, h: 1.3, mine: 3,
-             atk: { type: 'lob', range: 7, r: 1.0, dmg: 880, time: .7, n: 1, what: 'potion' },
+             atk: { type: 'lob', range: 7, r: 1.0, dmg: 890, time: .7, n: 1, what: 'potion' },
              sup: { type: 'cauldron', range: 7, r: 2.1, dps: 520, dur: 4, slow: .45, time: .6, cost: 5000 },
              txt: ['Pozione che scoppia', 'Calderone che rallenta'] },
-  gigante: { name: 'Gigante', role: 'Carro armato', rar: 'raro', hp: 8650, spd: 2.25, ammo: 3, reload: 1.35, cd: .55, h: 1.75, mine: 0,
+  gigante: { name: 'Gigante', role: 'Carro armato', rar: 'raro', hp: 8450, spd: 2.25, ammo: 3, reload: 1.35, cd: .55, h: 1.75, mine: 0,
              atk: { type: 'melee', range: 1.95, arc: .85, dmg: 1750, what: 'punch' },
              sup: { type: 'quake', r: 3.2, dmg: 1400, push: 2.2, stun: .6, cost: 5200 },
              txt: ['Pugno lento e forte', 'Terremoto attorno a sé'] },
-  barbablu: { name: 'Barbablù', role: 'Tiratore', rar: 'raro', hp: 4700, spd: 2.45, ammo: 3, reload: 1.3, cd: .45, h: 1.45, mine: 2,
+  barbablu: { name: 'Barbablù', role: 'Tiratore', rar: 'raro', hp: 4550, spd: 2.45, ammo: 3, reload: 1.3, cd: .45, h: 1.45, mine: 2,
              atk: { type: 'fan', range: 5.2, n: 5, spread: .14, speed: 14, dmg: 360, r: .2, what: 'shot' },
              sup: { type: 'cannon', range: 9, speed: 13, dmg: 2000, r: .45, push: 1.6, cost: 4400 },
              txt: ['Fucilata a 5 colpi', 'Cannonata che passa attraverso tutti'] },
-  ciclope: { name: 'Ciclope', role: 'Carro armato', rar: 'raro', hp: 6100, spd: 2.15, ammo: 3, reload: 1.8, cd: .55, h: 1.7, mine: 0,
-             atk: { type: 'lob', range: 7.5, r: 1.05, dmg: 1300, time: .9, n: 1, what: 'rock' },
+  ciclope: { name: 'Ciclope', role: 'Carro armato', rar: 'raro', hp: 6600, spd: 2.15, ammo: 3, reload: 1.8, cd: .55, h: 1.7, mine: 0,
+             atk: { type: 'lob', range: 7.5, r: 1.05, dmg: 1350, time: .9, n: 1, what: 'rock' },
              sup: { type: 'charge', range: 6.5, speed: 11, dmg: 1300, push: 1.8, stun: .5, cost: 4600 },
              txt: ['Masso lanciato', 'Carica che travolge'] },
-  fantasma: { name: 'Fantasma', role: 'Assassino', rar: 'raro', hp: 4000, spd: 2.7, ammo: 3, reload: 1.1, cd: .4, h: 1.2, mine: 2,
-             atk: { type: 'bolt', range: 6, speed: 12, dmg: 1000, r: .25, ghost: 1, what: 'wisp' },
+  fantasma: { name: 'Fantasma', role: 'Assassino', rar: 'raro', hp: 4200, spd: 2.7, ammo: 3, reload: 1.1, cd: .4, h: 1.2, mine: 2,
+             atk: { type: 'bolt', range: 6, speed: 12, dmg: 1020, r: .25, ghost: 1, what: 'wisp' },
              sup: { type: 'vanish', dur: 4, spd: 1.3, cost: 3600 },
              txt: ['Colpo che passa i muri', 'Sparizione: invisibile e più veloce'] },
-  morgana: { name: 'Fata Morgana', role: 'Supporto', rar: 'epico', hp: 3900, spd: 2.4, ammo: 3, reload: 1.45, cd: .45, h: 1.3, mine: 4,
-             atk: { type: 'bolt', range: 9.5, speed: 15, dmg: 1250, r: .22, what: 'bolt' },
+  morgana: { name: 'Fata Morgana', role: 'Supporto', rar: 'epico', hp: 4050, spd: 2.4, ammo: 3, reload: 1.45, cd: .45, h: 1.3, mine: 4,
+             atk: { type: 'bolt', range: 9.5, speed: 15, dmg: 1260, r: .22, what: 'bolt' },
              sup: { type: 'heal', r: 3.8, heal: 2600, cost: 4200 },
              txt: ['Raggio magico', 'Cura agli alleati vicini'] },
-  mangiafuoco: { name: 'Mangiafuoco', role: 'Controllo', rar: 'epico', hp: 5400, spd: 2.3, ammo: 3, reload: 1.3, cd: .5, h: 1.55, mine: 1,
-             atk: { type: 'melee', range: 3.1, arc: .28, dmg: 1100, what: 'whip' },
+  mangiafuoco: { name: 'Mangiafuoco', role: 'Controllo', rar: 'epico', hp: 5100, spd: 2.3, ammo: 3, reload: 1.3, cd: .5, h: 1.55, mine: 1,
+             atk: { type: 'melee', range: 3.1, arc: .28, dmg: 1070, what: 'whip' },
              sup: { type: 'yank', r: 4.2, dmg: 700, stun: .5, cost: 4800 },
              txt: ['Frusta lunga', 'Fili dei burattini: tira a sé i nemici'] },
-  dracula: { name: 'Dracula', role: 'Assaltatore', rar: 'epico', hp: 5600, spd: 2.75, ammo: 3, reload: 1.0, cd: .4, h: 1.35, mine: 1,
-             atk: { type: 'melee', range: 1.9, arc: .7, dmg: 1250, life: .55, what: 'bite' },
+  dracula: { name: 'Dracula', role: 'Assaltatore', rar: 'epico', hp: 5750, spd: 2.75, ammo: 3, reload: 1.0, cd: .4, h: 1.35, mine: 1,
+             atk: { type: 'melee', range: 1.9, arc: .7, dmg: 1260, life: .55, what: 'bite' },
              sup: { type: 'ring', n: 10, range: 5.5, speed: 12, dmg: 520, r: .25, life: .5, cost: 4200 },
              txt: ['Morso che ridà vita', 'Pipistrelli tutto attorno'] },
-  reginacattiva: { name: 'Regina Cattiva', role: 'Supporto', rar: 'epico', hp: 3200, spd: 2.4, ammo: 3, reload: 1.5, cd: .45, h: 1.35, mine: 4,
+  reginacattiva: { name: 'Regina Cattiva', role: 'Supporto', rar: 'epico', hp: 3100, spd: 2.4, ammo: 3, reload: 1.5, cd: .45, h: 1.35, mine: 4,
              atk: { type: 'lob', range: 7, r: .9, dmg: 500, time: .65, n: 1, poison: { dps: 220, t: 3 }, what: 'apple' },
              sup: { type: 'aura', r: 4, shield: 3.5, heal: 900, cost: 4000 },
              txt: ['Mela avvelenata', 'Specchio magico: scudo e cura agli alleati'] },
-  reginanevi: { name: 'Regina delle Nevi', role: 'Tiratrice', rar: 'leggendario', hp: 2850, spd: 2.4, ammo: 3, reload: 1.4, cd: .45, h: 1.35, mine: 3,
-             atk: { type: 'bolt', range: 8.5, speed: 14, dmg: 950, r: .22, slow: .25, slowT: .8, what: 'ice' },
+  reginanevi: { name: 'Regina delle Nevi', role: 'Tiratrice', rar: 'leggendario', hp: 2600, spd: 2.4, ammo: 3, reload: 1.4, cd: .45, h: 1.35, mine: 3,
+             atk: { type: 'bolt', range: 8.5, speed: 14, dmg: 910, r: .22, slow: .25, slowT: .8, what: 'ice' },
              sup: { type: 'cauldron', what: 'blizzard', range: 7, r: 2.6, dps: 380, dur: 5, slow: .6, time: .6, cost: 4800 },
              txt: ['Ghiacciolo che rallenta', 'Bufera che gela'] },
-  dragonero: { name: 'Drago Nero', role: 'Assaltatore', rar: 'leggendario', hp: 5300, spd: 2.6, ammo: 3, reload: 1.0, cd: .35, h: 1.2, mine: 1, voice: 'grifone',
-             atk: { type: 'melee', range: 3.3, arc: .42, dmg: 820, what: 'flame' },
+  dragonero: { name: 'Drago Nero', role: 'Assaltatore', rar: 'leggendario', hp: 5450, spd: 2.6, ammo: 3, reload: 1.0, cd: .35, h: 1.2, mine: 1, voice: 'grifone',
+             atk: { type: 'melee', range: 3.3, arc: .42, dmg: 830, what: 'flame' },
              sup: { type: 'fireball', range: 7.5, r: 2.0, dmg: 1900, time: .75, cost: 4400 },
              txt: ['Fiammata a cono', 'Palla di fuoco'] },
-  medusa:  { name: 'Medusa', role: 'Cecchina', rar: 'leggendario', hp: 2700, spd: 2.35, ammo: 3, reload: 1.9, cd: .5, h: 1.3, mine: 3,
-             atk: { type: 'bolt', range: 10.5, speed: 18, dmg: 1250, r: .2, pierce: 1, what: 'gaze' },
+  medusa:  { name: 'Medusa', role: 'Cecchina', rar: 'leggendario', hp: 2800, spd: 2.35, ammo: 3, reload: 1.9, cd: .5, h: 1.3, mine: 3,
+             atk: { type: 'bolt', range: 10.5, speed: 18, dmg: 1260, r: .2, pierce: 1, what: 'gaze' },
              sup: { type: 'stare', range: 6.5, arc: .5, dmg: 700, stun: 1.2, cost: 4800 },
              txt: ['Sguardo che trapassa', 'Pietrifica chi ha davanti'] }
 };
@@ -126,7 +126,7 @@ const DIFF = {                                          // come giocano i cattiv
   normale:   { aim: .095, react: .3, think: .16, sup: .85, lead: .8, focus: .45, dodge: 1 },
   difficile: { aim: .035, react: .12, think: .1, sup: 1,   lead: 1, focus: .8, dodge: .55 }
 };
-const RULES = { eggEvery: 7, eggWin: 10, hold: 15, time: 180, respawn: 3, spawnShield: 1.5, regenWait: 3, regenRate: .1, reveal: .8, seeNear: 2.2, pick: .62 };
+const RULES = { eggEvery: 7, eggWin: 10, hold: 15, time: 180, respawn: 3, spawnShield: 1.5, regenWait: 3, regenRate: .1, supEvery: 60, reveal: .8, seeNear: 2.2, pick: .62 };
 
 // ---------- numeri a caso ripetibili (le partite di prova si possono rifare uguali) ----------
 function rngOf(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -431,7 +431,11 @@ function createArena(o) {
     u.hitT = Math.max(0, u.hitT - dt); u.atkT += dt; u.supT += dt; u.invT = Math.max(0, u.invT - dt); u.stunT = Math.max(0, u.stunT - dt); u.rootT = Math.max(0, u.rootT - dt); u.slowT = Math.max(0, u.slowT - dt); u.shieldT = Math.max(0, u.shieldT - dt); u.revealT = Math.max(0, u.revealT - dt); u.abilCd = Math.max(0, u.abilCd - dt); u.cdT = Math.max(0, u.cdT - dt); u.rageT = Math.max(0, u.rageT - dt); u.vanishT = Math.max(0, u.vanishT - dt); u.stoneT = Math.max(0, u.stoneT - dt);
     if (u.poison) { const q = u.poison; q.t -= dt; q.tick -= dt; if (q.tick <= 0) { q.tick += .5; hurt(S.units.find(v => v.id === q.src), u, q.dps * .5, 'dot'); } if (q.t <= 0 || u.dead) u.poison = null; if (u.dead) return; }   // veleno della mela
     if (u.ammo < u.H.ammo) u.ammo = Math.min(u.H.ammo, u.ammo + dt / u.H.reload);
-    u.calmT += dt; if (u.calmT > RULES.regenWait && u.hp < u.maxHp && u.atkT > RULES.regenWait) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * RULES.regenRate * dt); }
+    u.calmT += dt; u.regT = Math.max(0, (u.regT || 0) - dt);
+    if (u.calmT > RULES.regenWait && u.hp < u.maxHp && u.atkT > RULES.regenWait) {   // dopo 3 s senza colpire né essere colpiti la vita torna a scatti, uno al secondo, con il numero verde
+      if (u.regT <= 0) { const a = Math.min(u.maxHp - u.hp, u.maxHp * RULES.regenRate); u.hp += a; u.regT = 1; emit({ type: 'regen', x: u.x, y: u.y, amt: Math.round(a), tgt: u.id }); }
+    }
+    if (u.sup < 1 && RULES.supEvery) u.sup = Math.min(1, u.sup + dt / RULES.supEvery);   // la Super sale da sola, piano: chi combatte la carica molto prima
     let mx = 0, my = 0;
     if (u.human && inp) u.act = { fire: inp.fire ? false : null, sup: inp.sup ? false : null, abil: inp.abil ? false : null };   // cosa è riuscito (il telefono riprova per un attimo quello che non è partito)
     if (u.air) { // in volo (balzo del Lupo)

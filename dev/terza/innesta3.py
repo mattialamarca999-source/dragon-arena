@@ -30,16 +30,24 @@ r("function roundRect(x, y, w, h, r) {",open('/home/claude/arena3/terza.js',enco
 r("window.__DWA = { DBG,","window.__DWA = { DBG, VIS,")
 import re
 m=re.search(r" SET0 = \{([^}]*)\}",s);assert m;s=s.replace(m.group(0)," SET0 = {"+m.group(1).rstrip()+", cam: 'dito', alt: 0, dist: 1, sens: 1, mira: true }")
+# 3D oppure dall'alto con tutti i cattivi: si decide a inizio partita
+s=s.replace("TRE && G3.on","T3()")
+r("$('cv').before(G3.canvas);\n","$('cv').before(G3.canvas);\nlet MODO3 = false; const T3 = () => MODO3;   // in 3D (per ora solo il Lupo) o dall'alto: vale per tutta la partita\n")
+r("function startMatch(opt = {}) {\n","function startMatch(opt = {}) {\n  MODO3 = !!(TRE && G3.on && save.set.tre !== false);\n")
+r("mira: true }","mira: true, tre: true }")
+r("    segFill($('sCam'),","    segFill($('sTre'), [['si', '3D · solo Lupo'], ['no', 'Dall\u2019alto · tutti']], save.set.tre === false ? 'no' : 'si', v => { save.set.tre = v === 'si'; persist(); $('solo3').hidden = !save.set.tre; }); $('solo3').hidden = save.set.tre === false;\n    segFill($('sCam'),")
+r("  goFull();\n  inp.reset();","  if (MODO3 && save.pick !== 'lupo' && !DEMO) match.toasts.push({ txt: 'In 3D per ora c\u2019è solo il Lupo: gli altri sono in Impostazioni, «Dall\u2019alto»', col: '#ffd35a', t: 0 });\n  goFull();\n  inp.reset();")
 open(p+'game.js','w',encoding='utf-8').write(s)
 h=open('/home/claude/arena-pup/src/index.html',encoding='utf-8').read()
 def q(a,b):
     global h
     assert h.count(a)==1,a[:80];h=h.replace(a,b)
 q('<script src="game.js"></script>','<script src="g3-dati.js"></script>\n<script src="g3.js"></script>\n<script src="game.js"></script>')
-q('body:not(.match) #cv{visibility:hidden}','body:not(.match) #cv,body:not(.match) #c3{visibility:hidden}\n#c3{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#7f9ea8}\n.set .due{display:grid;gap:10px}')
+q('body:not(.match) #cv{visibility:hidden}','body:not(.match) #cv,body:not(.match) #c3{visibility:hidden}\n#c3{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#7f9ea8}\n.set .due{display:grid;gap:10px}.set .due[hidden]{display:none}')
 q('display:block;touch-action:none;background:#14210f}','display:block;touch-action:none}')
-q('    <div><h3>Difficoltà dei nemici</h3>','''    <div id="box3" class="due" hidden><h3>Visuale in terza persona</h3><div class="seg" id="sPre" role="group" aria-label="Visuale pronta"></div>
+q('    <div><h3>Difficoltà dei nemici</h3>','''    <div id="box3" class="due" hidden><h3>Partita</h3><div class="seg" id="sTre" role="group" aria-label="Partita in 3D o dall'alto"></div><p class="muted" style="font-size:13px">In 3D gli altri cattivi arrivano uno alla volta. La scelta vale dalla prossima partita.</p>
+      <div id="solo3" class="due"><h3>Visuale in terza persona</h3><div class="seg" id="sPre" role="group" aria-label="Visuale pronta"></div>
       <label>Altezza <input type="range" id="sAlt" min="0" max="1" step="0.02"></label><label>Distanza <input type="range" id="sDist" min="0.7" max="1.7" step="0.05"></label>
-      <h3>Telecamera</h3><div class="seg" id="sCam" role="group" aria-label="Telecamera"></div><label>Velocità col dito <input type="range" id="sSens" min="0.4" max="2" step="0.1"></label><label>Mira assistita <input type="checkbox" id="sMira"></label></div>
+      <h3>Telecamera</h3><div class="seg" id="sCam" role="group" aria-label="Telecamera"></div><label>Velocità col dito <input type="range" id="sSens" min="0.4" max="2" step="0.1"></label><label>Mira assistita <input type="checkbox" id="sMira"></label></div></div>
     <div><h3>Difficoltà dei nemici</h3>''')
 open(p+'index.html','w',encoding='utf-8').write(h);print('ok')

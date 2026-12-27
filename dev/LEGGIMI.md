@@ -91,3 +91,8 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - `terza/src/g3.js` = motore WebGL2 senza librerie (pupazzo con 18 ossa, pelo a strati, ombre, campo, giorno/oro/notte). `terza/terza.js` = telecamera, mira e scritte sopra il 3D; `terza/innesta3.py` li mette in game.js. La partita resta sim.js.
 - Il modello 3D nasce dallo scultore: `realistico/fai7.py` → `esporta.c` → `lupo.bin` (vicino) e `lupoL.bin` (lontano). Un cattivo nuovo = la sua scultura esportata + le sue mosse (chiavi in MOSSE).
 - In prova sono tutti Lupi (`PROVA3` in innesta3.py): da togliere quando gli altri hanno il modello.
+
+## Pubblicazione (27 dicembre, versione in 3D sul sito)
+- I sorgenti completi sono in `dev/src` (già con dentro pupazzi, terza persona, giorno/notte, Super da sola in 60 s, vita a scatti). `python3 dev/pubblica.py` li porta alla radice; poi `git push origin main main:gh-pages`. `build.py`, `pupazzi/innesta.py` e `terza/innesta3.py` restano solo come storia.
+- Impostazioni > Partita: 3D (per ora tutti Lupi) oppure dall'alto con tutti i 18 cattivi (`save.set.tre`).
+- Prove: `tools/aggiorna.js` (dal vecchio al nuovo coi progressi), `terza/comandi3.js` (comandi e partita intera).

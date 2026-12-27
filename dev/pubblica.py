@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Porta il gioco da dev/src alla radice del deposito (= il sito). Poi: git push origin main main:gh-pages
+I file con ?v= cambiano indirizzo a ogni versione, così il telefono non tiene quelli vecchi; il nome della cache cambia da solo."""
+import os,re,shutil,hashlib,glob
+D=os.path.dirname(os.path.abspath(__file__));S=D+'/src/';R=os.path.dirname(D)+'/'
+for f in glob.glob(S+'*.js')+glob.glob(S+'*.webp')+glob.glob(S+'*.png')+[S+'manifest.webmanifest']:
+    if os.path.basename(f) not in ('sw.js','ng_pre.js'): shutil.copy(f,R)
+h=lambda f:hashlib.sha1(open(R+f,'rb').read()).hexdigest()[:10]
+a=open(S+'index.html',encoding='utf-8').read();a=re.sub(r'<script src="([\w-]+\.js)"></script>',lambda m:f'<script src="{m[1]}?v={h(m[1])}"></script>',a);open(R+'index.html','w',encoding='utf-8').write(a)
+tot=hashlib.sha1((a+''.join(h(os.path.basename(f)) for f in sorted(glob.glob(S+'*.webp')))).encode()).hexdigest()[:10]
+s=open(S+'sw.js',encoding='utf-8').read();open(R+'sw.js','w',encoding='utf-8').write(re.sub(r"dragon-arena-[0-9a-f_A-Z]+'",f"dragon-arena-{tot}'",s,count=1));print('pronto',tot)

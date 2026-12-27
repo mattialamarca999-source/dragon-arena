@@ -6,16 +6,16 @@
 <title>Dragon Arena</title>
 <meta name="description" content="Dragon Arena: battaglie 3 contro 3 tra i cattivi delle fiabe. Prendi le uova di drago e tienile fino alla fine.">
 <meta name="claude:search" content="Dragon Arena è un gioco d'azione 3 contro 3 in un'arena vista dall'alto, con i cattivi delle fiabe. Si muove il proprio cattivo con un joystick, si mira e si colpisce con l'altro, e si prendono le uova di drago al centro per vincere. Simile a Brawl Stars, con 18 cattivi da scegliere e avversari guidati dal computer.">
-<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#0d0a18">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="preload" href="../fonts/lilita-one.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/lilita-one.woff" as="font" type="font/woff" crossorigin>
 <style>
-@font-face{font-family:"Lilita One";src:url(../fonts/lilita-one.woff) format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Nunito";src:url(../fonts/nunito.woff) format("woff");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito.woff) format("woff");font-weight:600 900;font-display:swap}
 :root{--lato:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --ink:#1c1a24; --parch:#f6e7c4; --parch2:#e6cf9c; --gold:#f2b33d; --gold2:#ffd35a;
   --evil:#7b3fb3; --evil2:#b07be0; --lava:#ff6a2a; --royal:#3d6fd1; --blue:#4aa8ff; --red:#ff5a4a; --green:#5ad46a;
@@ -28,7 +28,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{touch-action:pan-x pan-y;background:var(--night);color:var(--parch);font-family:var(--body);font-weight:700;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#14210f}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* il menu ha tre strati: lo sfondo fermo, i raggi che girano (li muove la scheda video), i personaggi */
 #hbg,#hray,#hcv{position:fixed;inset:0;width:100%;height:100%;display:block;transition:transform .3s ease-in;will-change:transform;transform-origin:50% 40%}
 #hray{animation:rayp 3.6s ease-in-out infinite}
@@ -41,7 +41,9 @@ body{touch-action:pan-x pan-y;background:var(--night);color:var(--parch);font-fa
 @keyframes brz{to{scale:1 1.018}}
 @keyframes tabIn{from{opacity:0;translate:0 30px}}
 @keyframes rayp{50%{opacity:.55}}
-body:not(.match) #cv{visibility:hidden}
+body:not(.match) #cv,body:not(.match) #c3{visibility:hidden}
+#c3{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#7f9ea8}
+.set .due{display:grid;gap:10px}.set .due[hidden]{display:none}
 body.match #hbg,body.match #hray,body.match #hcv,body.match #hscene{display:none}
 body.homeLeave #hbg,body.homeLeave #hray,body.homeLeave #hcv,body.homeLeave #hscene{transform:scale(1.4)}
 
@@ -192,7 +194,7 @@ tr.me td{color:var(--gold2)}
     <div class="trof" aria-label="Trofei"><i aria-hidden="true"></i><span id="trofN">0</span></div>
     <button class="ib" id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   </div>
-  <div class="hLinks"><a href="../">Torna a Dragon War</a><a href="../privacy.html">Privacy</a><a href="../termini.html">Termini</a></div>
+  <div class="hLinks"><a href="https://mattialamarca999-source.github.io/Dragon-war/">Torna a Dragon War</a><a href="https://mattialamarca999-source.github.io/Dragon-war/privacy.html">Privacy</a><a href="https://mattialamarca999-source.github.io/Dragon-war/termini.html">Termini</a></div>
   <button class="heroSpot" id="heroSpot" aria-label="Il tuo cattivo: tocca per cambiarlo"></button>
   <div class="hBottom">
     <div class="hInfo"><div class="rl">Il tuo cattivo: <b id="myName"></b></div><button class="big alt" id="bPick">Cattivi</button></div>
@@ -243,9 +245,13 @@ tr.me td{color:var(--gold2)}
     <label>Effetti <input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
     <label>Vibrazione <input type="checkbox" id="sVib"></label>
     <label>Contatore fotogrammi <input type="checkbox" id="sFps"></label>
+    <div id="box3" class="due" hidden><h3>Partita</h3><div class="seg" id="sTre" role="group" aria-label="Partita in 3D o dall'alto"></div><p class="muted" style="font-size:13px">In 3D gli altri cattivi arrivano uno alla volta. La scelta vale dalla prossima partita.</p>
+      <div id="solo3" class="due"><h3>Visuale in terza persona</h3><div class="seg" id="sPre" role="group" aria-label="Visuale pronta"></div>
+      <label>Altezza <input type="range" id="sAlt" min="0" max="1" step="0.02"></label><label>Distanza <input type="range" id="sDist" min="0.7" max="1.7" step="0.05"></label>
+      <h3>Telecamera</h3><div class="seg" id="sCam" role="group" aria-label="Telecamera"></div><label>Velocità col dito <input type="range" id="sSens" min="0.4" max="2" step="0.1"></label><label>Mira assistita <input type="checkbox" id="sMira"></label></div></div>
     <div><h3>Difficoltà dei nemici</h3><div class="seg" id="sDiff" role="group" aria-label="Difficoltà"></div></div>
     <div><h3>Qualità grafica</h3><div class="seg" id="sQ" role="group" aria-label="Qualità grafica"></div><p class="muted" style="font-size:13px;margin-top:6px">«Auto» abbassa la risoluzione se il telefono fa fatica, solo tra una partita e l'altra.</p></div>
-    <div class="links" style="justify-content:flex-start"><a href="../privacy.html">Privacy</a><a href="../termini.html">Termini e condizioni</a><a href="../">Torna a Dragon War</a></div>
+    <div class="links" style="justify-content:flex-start"><a href="https://mattialamarca999-source.github.io/Dragon-war/privacy.html">Privacy</a><a href="https://mattialamarca999-source.github.io/Dragon-war/termini.html">Termini e condizioni</a><a href="https://mattialamarca999-source.github.io/Dragon-war/">Torna a Dragon War</a></div>
     <button class="big alt danger" id="bWipe">Cancella i progressi di Arena</button>
     <div class="confirm" id="wipeBox" hidden><p>Cancello trofei, scelte e impostazioni di Arena da questo telefono? Dragon War non viene toccato.</p><div class="row"><button class="big alt danger" id="wipeYes">Sì, cancella</button><button class="big alt" id="wipeNo">No</button></div></div>
     <p class="muted" style="font-size:13px">Arena salva solo su questo telefono: trofei, cattivo scelto e impostazioni. Niente account, niente pubblicità, niente acquisti.</p>
@@ -276,6 +282,10 @@ tr.me td{color:var(--gold2)}
 
 <script src="ng.js"></script>
 <script src="sim.js"></script>
+<script src="pup-dati.js"></script>
+<script src="pup.js"></script>
+<script src="g3-dati.js"></script>
+<script src="g3.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
