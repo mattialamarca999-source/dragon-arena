@@ -85,3 +85,9 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - Lupo "pulito" (richiesta: via quasi tutti i particolari, restano vestiti e benda). Catena: `realistico/fai2.py` → `fai3.py` (figurina da gioco) → `fai4.py` (pezzi del campo); si compilano con `gcc -O3 -march=native -ffast-math X.c -lm -lpthread`; `gioco.sh` disegna i fotogrammi, `monta.py` fa i fogli.
 - `pupazzi/pup.js` è la base comune (fer, cor, att, sup, col): un cattivo nuovo = un foglio + una riga in `pup-dati.js`; chi non ha il foglio usa il disegno vecchio. `innesta.py` mette tutto in `src/game.js`.
 - In prova anche: Super da sola in 60 s, vita a scatti, `nuovi2.json`. Sul sito pubblico niente è cambiato.
+
+## Terza persona (27 dicembre): gioco in 3D vero, in prova solo nell'artifact
+- Scelte di Mattia: telecamera alle spalle da vicino di base, regolabile dalle impostazioni fino a vista dall'alto; telecamera col dito o che gira da sola; mira assistita accesa o spenta.
+- `terza/src/g3.js` = motore WebGL2 senza librerie (pupazzo con 18 ossa, pelo a strati, ombre, campo, giorno/oro/notte). `terza/terza.js` = telecamera, mira e scritte sopra il 3D; `terza/innesta3.py` li mette in game.js. La partita resta sim.js.
+- Il modello 3D nasce dallo scultore: `realistico/fai7.py` → `esporta.c` → `lupo.bin` (vicino) e `lupoL.bin` (lontano). Un cattivo nuovo = la sua scultura esportata + le sue mosse (chiavi in MOSSE).
+- In prova sono tutti Lupi (`PROVA3` in innesta3.py): da togliere quando gli altri hanno il modello.
