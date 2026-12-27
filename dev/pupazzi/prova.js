@@ -1,0 +1,8 @@
+const { chromium } = require('/home/claude/.npm-global/lib/node_modules/@playwright/mcp/node_modules/playwright-core');
+(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }); const ctx = await b.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const q = await ctx.newPage(); const errs = []; q.on('pageerror', e => errs.push(e.message)); q.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
+  await q.goto('http://localhost:8850/'); await q.evaluate(() => localStorage.setItem('dwa_save', JSON.stringify({ v: 1, tut: 1, pick: 'lupo', trophies: 120 }))); await q.reload(); await q.waitForTimeout(3500);
+  await q.click('#bPlay', { force: true }); await q.waitForTimeout(5500);
+  const put = (atk, sup, air, t) => q.evaluate(([atk, sup, air, t]) => { const M = __DWA.match, u = M.me, S = M.S; S.step = () => {}; u.atkT = atk; u.supT = sup; u.air = air == null ? null : { t: air * .45, T: .45 }; u.x = u.px = 9.5; u.y = u.py = 18.5; M.cam.y = 17.4; const o = S.units.filter(z => z !== u); o.forEach((z, i) => { z.x = z.px = 5 + i * 2.2; z.y = z.py = 17 + (i % 2) * 2.6; z.revealT = 9; z.inBush = 0; }); if (t != null) S.t = t; }, [atk, sup, air, t]);
+  for (const [n, ...a] of [['a', .1, 9, null, 5], ['b', 9, .2, .5, 5], ['c', 9, 9, null, 60], ['d', .14, 9, null, 120]]) { await put(...a); await q.waitForTimeout(700); await q.screenshot({ path: `/tmp/f${n}.png` }); }
+  const i = await q.evaluate(() => ({ tr: __DWA.save.trophies, bg: Object.entries(__DWA.match.bgs).map(([k, v]) => k + ' ' + Math.round(v.ms)) }));
+  console.log(JSON.stringify(i), errs.length ? 'ERRORI ' + errs.join(' | ') : 'nessun errore'); await b.close(); })();

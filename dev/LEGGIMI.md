@@ -80,3 +80,8 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - **Pronto ma non ancora su GitHub**: il ciclo giorno → ora d'oro → notte nella partita. È già nell'artifact di Claude; Mattia lo vuole provare prima di pubblicarlo.
 - **Approvato, da fare**: in Dragon War, una banda viola e oro «Dragon Arena · 3 contro 3 · NUOVO» sotto il tasto «Gioca» del menu, che apre `/arena/` (prova: `tools/mock_dw_tasto.js` con `tools/dwmenu.js`). In Dragon War va fatto con uno script `port_*.py` aggiunto a `port_all.sh` (il gioco si ricostruisce da capo), poi `tools/savetest.js` di Dragon War.
 - Idee scelte ma non iniziate: mappe e modalità nuove, progressione e premi, online con gli amici.
+
+## Pupazzi (27 dicembre): stile stop motion scelto da Mattia, in prova solo nell'artifact
+- Lupo "pulito" (richiesta: via quasi tutti i particolari, restano vestiti e benda). Catena: `realistico/fai2.py` → `fai3.py` (figurina da gioco) → `fai4.py` (pezzi del campo); si compilano con `gcc -O3 -march=native -ffast-math X.c -lm -lpthread`; `gioco.sh` disegna i fotogrammi, `monta.py` fa i fogli.
+- `pupazzi/pup.js` è la base comune (fer, cor, att, sup, col): un cattivo nuovo = un foglio + una riga in `pup-dati.js`; chi non ha il foglio usa il disegno vecchio. `innesta.py` mette tutto in `src/game.js`.
+- In prova anche: Super da sola in 60 s, vita a scatti, `nuovi2.json`. Sul sito pubblico niente è cambiato.
