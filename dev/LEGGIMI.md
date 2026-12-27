@@ -96,3 +96,8 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - I sorgenti completi sono in `dev/src` (già con dentro pupazzi, terza persona, giorno/notte, Super da sola in 60 s, vita a scatti). `python3 dev/pubblica.py` li porta alla radice; poi `git push origin main main:gh-pages`. `build.py`, `pupazzi/innesta.py` e `terza/innesta3.py` restano solo come storia.
 - Impostazioni > Partita: 3D (per ora tutti Lupi) oppure dall'alto con tutti i 18 cattivi (`save.set.tre`).
 - Prove: `tools/aggiorna.js` (dal vecchio al nuovo coi progressi), `terza/comandi3.js` (comandi e partita intera).
+
+## Schermata iniziale in 3D (27 dicembre): in prova nell'artifact, NON ancora su gh-pages
+- `home3Tick` in game.js: volo di 3,4 s sull'arena al tramonto (un tocco lo salta, niente volo con «riduci movimento»), drago sul nido, Lupo davanti; con «Gioca» la telecamera va alle spalle del cattivo e il drago vola via. Senza scheda video resta il Cenacolo disegnato.
+- Il drago nasce da `realistico/fai8.py` (scultura ed esportazione autonome: modello da copiare per i prossimi cattivi) e `b64drago.py`.
+- Prove: `tools/intro3.js` (foto del volo), `tools/menu3.js` (tutte le strade del menu, 4 misure, senza 3D).
