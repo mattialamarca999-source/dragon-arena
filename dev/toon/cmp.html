@@ -1,0 +1,8 @@
+<meta charset=utf8><style>@font-face{font-family:L;src:url(lilita-one.woff)}body{margin:0}</style><canvas id=c width=2160 height=2700></canvas><span style="font-family:L">.</span><script src=toon_v1b.js></script><script src=toon.js></script><script>
+document.fonts.load('40px L').then(()=>{const g=c.getContext('2d'),INK=TOON.INK,SZ=170;for(let j=0;j<18;j++)for(let i=0;i<14;i++){g.fillStyle=(i+j)&1?'#7bbf50':'#86c95a';g.fillRect(i*SZ,j*SZ,SZ,SZ)}
+const t=(s,x,y,z,col)=>{g.font=z+'px L';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=z*.2;g.strokeText(s,x,y+2);g.fillStyle=col;g.fillText(s,x,y)};
+const L=[['lupo','Lupo'],['goblin','Goblin'],['orco','Orco'],['strega','Strega'],['dracula','Dracula'],['dragonero','Drago Nero']];
+L.forEach(([k,n],i)=>{const X=(i%2)*1080,Y=Math.floor(i/2)*900;g.fillStyle='#4b2391';g.fillRect(X,Y,1080,92);t(n,X+540,Y+48,58,'#ffd35a');if(i%2){g.fillStyle=INK;g.fillRect(X-3,Y,6,900)}
+const f=(T,x,s)=>{g.fillStyle='rgba(40,20,70,.28)';g.beginPath();g.ellipse(x+10,Y+790,105*s/2,24*s/2,0,0,7);g.fill();g.save();g.translate(x,Y+790);g.scale(s,s);T.draw(k,g,'fermo',.4,'nero');g.restore()};
+const S={goblin:2.6,orco:1.75,dragonero:1.72}[k]||2.15,a={orco:215,dragonero:300}[k]||255,b={orco:735,dragonero:830}[k]||785;f(TOON1,X+a,S);f(TOON,X+b,S);t('prima',X+a,Y+855,40,'#e6d8f4');t('adesso',X+b,Y+855,46,'#fff')})});
+</script>
