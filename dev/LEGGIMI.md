@@ -105,3 +105,8 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - `pubblica.py` mette tutti i file nella lista del service worker: il gioco si apre senza rete.
 - Prove: `tools/tavola3.js` (foto), `tools/partita3.js` (18 cattivi, partite intere), `tools/menu3.js` (menu, misure, senza 3D), `terza/comandi3.js` (dita), `tools/aggiorna.js` (progressi dopo l'aggiornamento), `tools/vecchioindirizzo.js` (chi apre ancora /Dragon-war/arena/).
 - Il vecchio indirizzo /Dragon-war/arena/ passa da solo a /dragon-arena/ (stessa memoria, stessi progressi).
+
+## Luci di scena (30 dicembre, chiesto da Mattia: «luci, sfondi e colori devono mettere in risalto i personaggi»)
+- Regola: i cattivi sono sempre la cosa più chiara e nitida; lo sfondo è più scuro, meno acceso e (nel menu) sfocato. Scena e oggetti non cambiano.
+- Menu: la sala si disegna una volta sola in piccolo (`telaFondo`), poi `P.sfondo` la sfoca e la scurisce, con l'alone caldo dietro al drago; tavolo e lunetta restano nitidi (`SALA.fondo`).
+- Partita: `uCampo` (in `nebbia`) abbassa il campo; `LP` è la luce propria dei cattivi (di notte più forte), `uRim` il filo di luce sui contorni; `gio` va da 1 (giorno) a 0 (notte).
