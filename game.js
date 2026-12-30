@@ -246,6 +246,7 @@ function home3Place() {                                      // misure dei tasti
   const k = Math.min(VW / 844, VH / 390), sk = $('sHome').style; sk.setProperty('--k', k.toFixed(4)); sk.setProperty('--lx', '50%');
   const c = hcv; c.style.cssText = 'inset:0;width:100%;height:100%'; c.width = Math.ceil(VW * .75); c.height = Math.ceil(VH * .75); H3.sz = homeSz();
 }
+const NIT = [2.8, 2.3, 2, 1.7];   // pixel per punto nel menu, dal telefono più veloce al più lento
 function home3Tick(now, dt) {
   if (!G3.on) { HOME.tre = false; document.body.classList.remove('home3'); HOME.key = ''; homeBuild(); return; }   // scheda video persa: torna la scena disegnata
   if ($('sHome').hidden && !HOME.leave) return; if (H3.sz !== homeSz()) home3Place();
@@ -255,8 +256,10 @@ function home3Tick(now, dt) {
     const x = (st.x - 422) / u * .965, M = POSE3[MODO3S[k]] || POSE3.riposo, r = Math.sin(t * .5 + i * 1.9);
     return { k, x, z, y: .10 - (1 - e) * 1.6, yaw: Math.PI / 2 - sg * (.62 + (mio ? -.10 : 0)), spe: st.fl ? 1 : 0, alto: h / 2.62, posa: G3.posa({ t: t + i * 1.7, m: M, lean: (st.lean || 0) * .5 + .03 }), testa: .12 * r + (mio ? 0 : .06 * Math.sin(t * .23 + i)), mio, h };
   });
-  const qs = save.set.q; if (qs !== 'auto') VIS.q = qs === 'alta' ? 0 : qs === 'media' ? 2 : 3; else if (dt < .1 && H3.ent > 1.5) { VIS.sum += dt; VIS.n++; if (VIS.n >= 45) { if (VIS.sum / VIS.n * 1000 > 21.5 && VIS.q < 3) { VIS.q++; VIS.giu = 1; } VIS.sum = VIS.n = 0; } }
-  const rs = Math.min(DPR, G3.scala(VIS.q)); G3.tavolata(gente, { x: .08, y: .26, z: -.92, yaw: Math.PI / 2 - .62, k: .83, guarda: .10 * Math.sin(t * .4) }, t, VIS.q, Math.round(VW * rs), Math.round(VH * rs), VW, VH, H3.via * H3.via * 1.6);
+  // il menu è quasi fermo: si disegna coi pixel veri del telefono, 30 volte al secondo. Se non ce la fa scende di un gradino, mai sotto una misura che resta nitida
+  const fermo = H3.ent > 1.7 && !HOME.leave; H3.att = (H3.att || 0) + dt; const disegna = !fermo || H3.att >= .030;
+  if (disegna) { const qs = save.set.q; if (qs === 'auto' && fermo && H3.ent > 3 && H3.att < .3) { H3.som = (H3.som || 0) + H3.att; if (++H3.nf >= 40 || !H3.nf) { if (H3.nf && H3.som / H3.nf > .043 && (H3.liv || 0) < NIT.length - 1) H3.liv = (H3.liv || 0) + 1; H3.som = H3.nf = 0; } } H3.att = 0;
+    const lv = qs === 'alta' ? 0 : qs === 'media' ? 1 : qs === 'bassa' ? 3 : H3.liv || 0, rs = Math.min(window.devicePixelRatio || 1, NIT[lv], Math.sqrt(3.2e6 / (VW * VH))); G3.tavolata(gente, { x: .08, y: .26, z: -.92, yaw: Math.PI / 2 - .62, k: .83, guarda: .10 * Math.sin(t * .4) }, t, lv > 2 ? 2 : lv, Math.round(VW * rs), Math.round(VH * rs), VW, VH, H3.via * H3.via * 1.6); }
   // dove si tocca per cambiare cattivo: il tuo, accanto al drago
   { const m = gente[MY_SEAT], p = G3.proj(m.x, m.z, .80), c = G3.proj(m.x, m.z, m.y + m.h); if (p && c && H3.ent > 1) { const z = $('heroSpot').style, hh = p[1] - c[1]; z.left = p[0].toFixed(0) + 'px'; z.top = c[1].toFixed(0) + 'px'; z.width = (hh * .8).toFixed(0) + 'px'; z.height = hh.toFixed(0) + 'px'; } }
   // granelli di luce nel controluce

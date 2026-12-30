@@ -110,3 +110,6 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - Regola: i cattivi sono sempre la cosa più chiara e nitida; lo sfondo è più scuro, meno acceso e (nel menu) sfocato. Scena e oggetti non cambiano.
 - Menu: la sala si disegna una volta sola in piccolo (`telaFondo`), poi `P.sfondo` la sfoca e la scurisce, con l'alone caldo dietro al drago; tavolo e lunetta restano nitidi (`SALA.fondo`).
 - Partita: `uCampo` (in `nebbia`) abbassa il campo; `LP` è la luce propria dei cattivi (di notte più forte), `uRim` il filo di luce sui contorni; `gio` va da 1 (giorno) a 0 (notte).
+- Menu nitido: `home3Tick` lo disegna coi pixel veri del telefono (`NIT`, fino a 2,8 per punto) a 30 volte al secondo e scende da solo di un gradino se è lento, mai sotto 1,7. Non usa più la qualità della partita (`VIS.q`), che lo sgranava.
+- Atmosfera della partita (fine di `api.disegna`): `fascio` fasci di luce, `aria` pulviscolo di giorno e lucciole di notte con la macchia di luce per terra, `bordo` bordi scuri, `fronde` luce tra le foglie, bruma bassa in `nebbia`. A qualità minima ne disegna la metà.
+- Pelo coi bordi morbidi (`SAMPLE_ALPHA_TO_COVERAGE`), stoffe e ali levigate da `realistico/catt/liscia.py`; il drago si rifà con `./drago drago.bin .82` e `b64drago.py`.

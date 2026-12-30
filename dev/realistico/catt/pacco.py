@@ -1,8 +1,9 @@
 import struct,json,gzip,base64,numpy as np
+from liscia import liscia
 N="goblin orco barbablu uncino morgana tremotino mangiafuoco reginacattiva strega dracula medusa fantasma babajaga ciclope gigante dragonero reginanevi".split()
 def pacco(f):
     b=open(f,'rb').read();nv,ni=struct.unpack('ii',b[:8]);v=np.frombuffer(b,np.uint8,nv*24,8).reshape(nv,24).copy();i=np.frombuffer(b,np.uint16,ni,8+nv*24).astype(np.int32)
-    q=v[i,23]!=0;k=int(q.argmax()) if q.any() else ni
+    v=liscia(v,i);q=v[i,23]!=0;k=int(q.argmax()) if q.any() else ni
     p=np.frombuffer(v[:,:8].tobytes(),np.int16).reshape(nv,4).astype(np.int32);d=np.diff(p,axis=0,prepend=0).astype(np.uint16);o=b''
     for c in range(4):o+=(d[:,c]&255).astype(np.uint8).tobytes()+(d[:,c]>>8).astype(np.uint8).tobytes()
     for c in range(8,24):o+=np.diff(v[:,c].astype(np.int32),prepend=0).astype(np.uint8).tobytes()
