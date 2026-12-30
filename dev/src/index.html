@@ -44,7 +44,7 @@ body{touch-action:pan-x pan-y;background:var(--night);color:var(--parch);font-fa
 body:not(.match) #cv,body:not(.match) #c3{visibility:hidden}
 #c3{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#7f9ea8}
 body.home3:not(.match) #c3{visibility:visible;z-index:-1}body.home3 #hbg,body.home3 #hray,body.home3 #hscene{display:none}body.home3.homeLeave #hcv{transform:none;opacity:0;transition:opacity .2s}body.home3 #hcv{pointer-events:none}
-body.home3 #sHome::before{background:linear-gradient(rgba(30,8,50,.42),rgba(30,8,50,0) 26%,rgba(30,8,50,0) 66%,rgba(30,8,50,.55))}body.home3 #sHome.leave{background-color:transparent}body.home3 .hLinks{top:calc(58px + env(safe-area-inset-top,0px));background:rgba(20,8,40,.62);border-radius:10px;padding:3px 9px}#sHome.vola>*:not(.logo2){visibility:hidden}#sHome.vola .logo2{animation:none}
+body.home3 #sHome.leave{background-color:transparent}
 .set .due{display:grid;gap:10px}.set .due[hidden]{display:none}
 body.match #hbg,body.match #hray,body.match #hcv,body.match #hscene{display:none}
 body.homeLeave #hbg,body.homeLeave #hray,body.homeLeave #hcv,body.homeLeave #hscene{transform:scale(1.4)}
@@ -247,7 +247,7 @@ tr.me td{color:var(--gold2)}
     <label>Effetti <input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
     <label>Vibrazione <input type="checkbox" id="sVib"></label>
     <label>Contatore fotogrammi <input type="checkbox" id="sFps"></label>
-    <div id="box3" class="due" hidden><h3>Partita</h3><div class="seg" id="sTre" role="group" aria-label="Partita in 3D o dall'alto"></div><p class="muted" style="font-size:13px">In 3D gli altri cattivi arrivano uno alla volta. La scelta vale dalla prossima partita.</p>
+    <div id="box3" class="due" hidden><h3>Partita</h3><div class="seg" id="sTre" role="group" aria-label="Partita in 3D o dall'alto"></div><p class="muted" style="font-size:13px">La scelta vale dalla prossima partita.</p>
       <div id="solo3" class="due"><h3>Visuale in terza persona</h3><div class="seg" id="sPre" role="group" aria-label="Visuale pronta"></div>
       <label>Altezza <input type="range" id="sAlt" min="0" max="1" step="0.02"></label><label>Distanza <input type="range" id="sDist" min="0.7" max="1.7" step="0.05"></label>
       <h3>Telecamera</h3><div class="seg" id="sCam" role="group" aria-label="Telecamera"></div><label>Velocità col dito <input type="range" id="sSens" min="0.4" max="2" step="0.1"></label><label>Mira assistita <input type="checkbox" id="sMira"></label></div></div>
@@ -288,6 +288,7 @@ tr.me td{color:var(--gold2)}
 <script src="pup.js"></script>
 <script src="g3-dati.js"></script>
 <script src="g3-drago.js"></script>
+<script src="g3-catt.js"></script>
 <script src="g3.js"></script>
 <script src="game.js"></script>
 </body>

@@ -97,7 +97,11 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - Impostazioni > Partita: 3D (per ora tutti Lupi) oppure dall'alto con tutti i 18 cattivi (`save.set.tre`).
 - Prove: `tools/aggiorna.js` (dal vecchio al nuovo coi progressi), `terza/comandi3.js` (comandi e partita intera).
 
-## Schermata iniziale in 3D (27 dicembre): in prova nell'artifact, NON ancora su gh-pages
-- `home3Tick` in game.js: volo di 3,4 s sull'arena al tramonto (un tocco lo salta, niente volo con «riduci movimento»), drago sul nido, Lupo davanti; con «Gioca» la telecamera va alle spalle del cattivo e il drago vola via. Senza scheda video resta il Cenacolo disegnato.
-- Il drago nasce da `realistico/fai8.py` (scultura ed esportazione autonome: modello da copiare per i prossimi cattivi) e `b64drago.py`.
-- Prove: `tools/intro3.js` (foto del volo), `tools/menu3.js` (tutte le strade del menu, 4 misure, senza 3D).
+## Tavolata e 18 cattivi in 3D (30 dicembre): sul sito
+- REGOLA DI MATTIA: quello che ha già approvato non si toglie, non si sostituisce e non si cambia di propria iniziativa. «Fallo in questo stile» = la stessa cosa, rifatta in quello stile. Per ogni cambiamento si chiede prima. Ogni aggiornamento va anche su GitHub (gh-pages), nello stesso momento dell'artifact.
+- La schermata iniziale è la tavolata originale (stessi `SEATS`, stessa sala, drago in mezzo) in 3D: `home3Tick`, `POSE3`, `MODO3S` in game.js; `costruisciSala`, `api.tavolata`, `api.posa` in g3.js. Senza 3D resta quella disegnata.
+- In partita 3D si vedono tutti e 18 i cattivi. Lupo in g3-dati.js, drago in g3-drago.js, gli altri 17 in g3-catt.js (compressi, si aprono con DecompressionStream).
+- Per cambiare un cattivo: `realistico/catt/` (`base.h` attrezzi, `cattivi.c` i 17 cattivi), poi `bash fai.sh 1.3` (lavora in /home/claude/real/catt).
+- `pubblica.py` mette tutti i file nella lista del service worker: il gioco si apre senza rete.
+- Prove: `tools/tavola3.js` (foto), `tools/partita3.js` (18 cattivi, partite intere), `tools/menu3.js` (menu, misure, senza 3D), `terza/comandi3.js` (dita), `tools/aggiorna.js` (progressi dopo l'aggiornamento), `tools/vecchioindirizzo.js` (chi apre ancora /Dragon-war/arena/).
+- Il vecchio indirizzo /Dragon-war/arena/ passa da solo a /dragon-arena/ (stessa memoria, stessi progressi).

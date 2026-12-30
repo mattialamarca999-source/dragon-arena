@@ -52,7 +52,7 @@ const vib = ms => { if (save.set.vib && navigator.vibrate && (!navigator.userAct
 
 // ================= tela e misure =================
 const TRE = !!(typeof G3 !== 'undefined' && G3.canvas && G3.pronto); if (TRE) $('cv').before(G3.canvas);
-let MODO3 = false; const T3 = () => MODO3;   // in 3D (per ora solo il Lupo) o dall'alto: vale per tutta la partita
+let MODO3 = false; const T3 = () => MODO3;   // in 3D o dall'alto: vale per tutta la partita
 const cv = $('cv'), g = cv.getContext('2d'), hcv = $('hcv'), hg = hcv.getContext('2d');
 let VW = 0, VH = 0, DPR = 1, RES = 1, TS = 40, SAFE = { t: 0, r: 0, b: 0, l: 0 };
 const QLV = [1, .82, .68, .55];
@@ -102,9 +102,9 @@ function show(id) { for (const s of SCR) $(s).hidden = s !== id; if (id && KEYNA
 function homeFill() {
   $('trofN').textContent = save.trophies;
   if (HOME.k !== save.pick) { HOME.k = save.pick; HOME.inT = 0; }   // cattivo nuovo: la scena si ricompone
-  $('myName').textContent = HE[save.pick].name + (HOME.tre && save.set.tre !== false && save.pick !== 'lupo' ? ' · in 3D: Lupo' : '');
+  $('myName').textContent = HE[save.pick].name;
 }
-function goHome() { const hs = $('hscene'); hs.classList.remove('in'); void hs.offsetWidth; hs.classList.add('in'); const h = $('sHome'); h.classList.remove('leave'); h.hidden = true; void h.offsetWidth; show('sHome'); homeFill(); music('menu'); document.body.classList.remove('match', 'homeLeave'); HOME.leave = 0; HOME.inT = 0; if (HOME.tre) home3Vola(); }   // le entrate animate ripartono ogni volta
+function goHome() { const hs = $('hscene'); hs.classList.remove('in'); void hs.offsetWidth; hs.classList.add('in'); const h = $('sHome'); h.classList.remove('leave'); h.hidden = true; void h.offsetWidth; show('sHome'); homeFill(); music('menu'); document.body.classList.remove('match', 'homeLeave'); HOME.leave = 0; HOME.inT = 0; H3.ent = calmo() ? 9 : 0; H3.via = 0; }   // le entrate animate ripartono ogni volta
 $('bPlay').onclick = () => { if (HOME.leave) return; UIS.go(); HOME.leave = 1; $('sHome').classList.add('leave'); document.body.classList.add('homeLeave'); setTimeout(() => startMatch(), 260); };   // si entra nell'arena: la scena si avvicina e i tasti escono
 $('heroSpot').onclick = () => { UIS.click(); pickOpen(); };
 $('bPick').onclick = () => { UIS.click(); pickOpen(); };
@@ -234,42 +234,35 @@ function homeBuild() {                                        // personaggi (se 
   homeRays(layerOf('hray', G), G);
   HOME.key = homeKey(); HOME.wait = 0;
 }
-// ================= la schermata iniziale in 3D: volo sull'arena al tramonto, il drago sul nido delle uova e il tuo cattivo davanti =================
-const H3 = { S: null, t: 0, volo: 1, luce: ['oro', 'oro', 0], motes: [] }, NIDO = [9.5, 15.5], DRAGO3 = { x: 9.75, y: 15.45, z: .13, yaw: 1.42, k: .80 };
-const H3A = { e: [9.05, 1.02, 21.0], tg: [9.02, 1.02, 15.5], t: .47 };   // l'inquadratura d'arrivo
+// ================= la schermata iniziale: la tavolata in 3D, stessi posti della scena disegnata (SEATS, SEAT_DEF) =================
 const calmo = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } };
-function home3Set() {
-  const m = A.buildMap('bosco'), R = rngOf(5), eggs = [];
-  for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + R() * .3, d = 1.0 + R() * .5; eggs.push({ id: i, x: NIDO[0] + Math.cos(a) * d * 1.15, y: NIDO[1] + Math.sin(a) * d, popT: 9 }); }
-  const u = { id: 1, team: 0, x: 7.75, y: 17.7, px: 7.75, py: 17.7, face: .92, moving: false, air: null, atkT: 9, supT: 9, hitT: 0, invT: 0, vanishT: 0, stoneT: 0, inBush: 0, eggs: 0, H: HE.lupo };
-  H3.S = { m, eggs, units: [u] }; H3.u = u;
-}
-function home3Place() {                                      // misure dei tasti e del titolo (come nella scena di prima)
+const H3 = { t: 0, ent: 0, motes: [] };
+// come sta seduto ognuno: mano verso il fondo/davanti, gomiti; le mani con l'oggetto stanno alzate
+const POSE3 = {
+  riposo: [[.40, 1.12, .40], [.40, 1.10, -.40], [-.02, 1.13, .62], [-.02, 1.12, -.62]], alza: [[.42, 1.42, .46], [.40, 1.10, -.38], [.02, 1.14, .66], [-.02, 1.12, -.62]], indica: [[.72, 1.42, .28], [.38, 1.10, -.38], [.28, 1.26, .56], [-.02, 1.12, -.62]],
+  tira: [[.60, 1.36, .62], [.40, 1.10, -.38], [.24, 1.60, .70], [-.02, 1.12, -.62]], abbraccia: [[.52, 1.40, .52], [.46, 1.30, -.50], [.08, 1.20, .72], [.04, 1.16, -.70]] };
+const MODO3S = { goblin: 'alza', lupo: 'abbraccia', orco: 'alza', barbablu: 'alza', uncino: 'alza', morgana: 'alza', tremotino: 'alza', mangiafuoco: 'tira', reginacattiva: 'alza', strega: 'alza', dracula: 'indica', medusa: 'indica', ciclope: 'alza', gigante: 'riposo', fantasma: 'riposo', babajaga: 'riposo', dragonero: 'abbraccia', reginanevi: 'alza' };
+function home3Place() {                                      // misure dei tasti e del titolo
   const k = Math.min(VW / 844, VH / 390), sk = $('sHome').style; sk.setProperty('--k', k.toFixed(4)); sk.setProperty('--lx', '50%');
   const c = hcv; c.style.cssText = 'inset:0;width:100%;height:100%'; c.width = Math.ceil(VW * .75); c.height = Math.ceil(VH * .75); H3.sz = homeSz();
 }
-function home3Vola() { H3.volo = calmo() || H3.visto ? 1 : 0; H3.visto = 1; $('sHome').classList.toggle('vola', H3.volo < 1); }
-function home3Fine() { if (H3.volo >= 1) return; H3.volo = 1; const h = $('sHome'); h.classList.remove('vola'); h.hidden = true; void h.offsetWidth; h.hidden = false; }   // i tasti entrano quando la telecamera è arrivata
-addEventListener('pointerdown', () => { if (HOME.tre && !$('sHome').hidden && H3.volo < 1 && H3.volo > .06) H3.salta = 1; }, true);   // un tocco e si arriva subito
 function home3Tick(now, dt) {
-  if (!G3.on) { HOME.tre = false; document.body.classList.remove('home3'); $('sHome').classList.remove('vola'); HOME.key = ''; homeBuild(); return; }   // scheda video persa: torna la scena disegnata
-  if ($('sHome').hidden && !HOME.leave) return; if (!H3.S) home3Set(); if (H3.sz !== homeSz()) home3Place();
-  const t = (H3.t += dt), u = H3.u; if (H3.volo < 1) { H3.volo += dt / (H3.salta ? .45 : 3.4); if (H3.volo >= 1) { H3.volo = .9999; home3Fine(); H3.salta = 0; } }
-  if (H3.blocca != null) H3.volo = H3.blocca;
-  const q = H3.volo >= 1 ? 1 : 1 - Math.pow(1 - H3.volo, 2.4), s = q * q * (3 - 2 * q), f = H3A, rx = f.e[0] - NIDO[0], rz = f.e[2] - NIDO[1], a1 = Math.atan2(rx, rz), r1 = Math.hypot(rx, rz), stretto = Math.max(1, 1.75 / (VW / VH));
-  const dopo = Math.min(1, Math.max(0, t - 4) / 3), a = a1 + (1 - s) * 2.5 + .055 * Math.sin(t * .32) * dopo, r = r1 + (1 - s) * 9.5, h = f.e[1] + (1 - s) * (1 - s) * 7.5 + .05 * Math.sin(t * .41) * dopo;
-  const e = [NIDO[0] + Math.sin(a) * r, h, NIDO[1] + Math.cos(a) * r], tg = f.tg.map((v, i) => v + ((i === 1 ? 1.0 : i ? NIDO[1] : NIDO[0]) - v) * (1 - s));
-  // il Lupo ogni tanto fa vedere le unghie
-  u.atkT += dt; if (H3.volo >= 1 && t > (H3.prox || 0)) { if (H3.prox) u.atkT = 0; H3.prox = t + 6 + Math.random() * 4; }
-  const qs = save.set.q; if (qs !== 'auto') VIS.q = qs === 'alta' ? 0 : qs === 'media' ? 2 : 3; else if (dt < .1 && H3.volo >= 1) { VIS.sum += dt; VIS.n++; if (VIS.n >= 45) { if (VIS.sum / VIS.n * 1000 > 21.5 && VIS.q < 3) { VIS.q++; VIS.giu = 1; } VIS.sum = VIS.n = 0; } }
-  const rs = Math.min(DPR, G3.scala(VIS.q)); G3.vista(e, tg, f.t * stretto, [NIDO[0], .9, NIDO[1] + 1], VW, VH);
-  G3.disegna(H3.S, A, rngOf, 1, t, dt, H3.luce, () => true, { u, x: NIDO[0], y: NIDO[1] + 2 }, VIS.q, Math.round(VW * rs), Math.round(VH * rs), { nudo: 1, drago: { ...DRAGO3, guarda: .12 * Math.sin(t * .5) } });
-  // dove si tocca per cambiare cattivo
-  if (H3.volo >= 1) { const p = G3.proj(u.x, u.y, 0), c = G3.proj(u.x, u.y, 1.7); if (p && c) { const z = $('heroSpot').style, hh = p[1] - c[1]; z.left = p[0].toFixed(0) + 'px'; z.top = c[1].toFixed(0) + 'px'; z.width = (hh * .75).toFixed(0) + 'px'; z.height = Math.max(40, Math.min(hh, VH - 84 - c[1])).toFixed(0) + 'px'; } }
-  // granelli di luce e il lampo sugli occhiali
+  if (!G3.on) { HOME.tre = false; document.body.classList.remove('home3'); HOME.key = ''; homeBuild(); return; }   // scheda video persa: torna la scena disegnata
+  if ($('sHome').hidden && !HOME.leave) return; if (H3.sz !== homeSz()) home3Place();
+  const t = (H3.t += dt), names = homeSeats(); H3.ent += dt; if (HOME.leave) H3.via = Math.min(1, (H3.via || 0) + dt / .3); else H3.via = 0;
+  const gente = SEATS.map((st, i) => {
+    const k = names[i], mio = i === MY_SEAT, fondo = !mio && i % 2 === (i < 6 ? 0 : 1), z = mio ? -.42 : fondo ? -1.10 : -.62, u = 733 / (8 - z), h = seatH(k) / u, d = Math.abs(st.x - 422) / 422, q = Math.min(1, Math.max(0, (H3.ent - .10 - d * .5) / .55)), e = q <= 0 ? 0 : outBack(q), sg = st.fl ? -1 : 1;
+    const x = (st.x - 422) / u * .965, M = POSE3[MODO3S[k]] || POSE3.riposo, r = Math.sin(t * .5 + i * 1.9);
+    return { k, x, z, y: .10 - (1 - e) * 1.6, yaw: Math.PI / 2 - sg * (.62 + (mio ? -.10 : 0)), spe: st.fl ? 1 : 0, alto: h / 2.62, posa: G3.posa({ t: t + i * 1.7, m: M, lean: (st.lean || 0) * .5 + .03 }), testa: .12 * r + (mio ? 0 : .06 * Math.sin(t * .23 + i)), mio, h };
+  });
+  const qs = save.set.q; if (qs !== 'auto') VIS.q = qs === 'alta' ? 0 : qs === 'media' ? 2 : 3; else if (dt < .1 && H3.ent > 1.5) { VIS.sum += dt; VIS.n++; if (VIS.n >= 45) { if (VIS.sum / VIS.n * 1000 > 21.5 && VIS.q < 3) { VIS.q++; VIS.giu = 1; } VIS.sum = VIS.n = 0; } }
+  const rs = Math.min(DPR, G3.scala(VIS.q)); G3.tavolata(gente, { x: .08, y: .26, z: -.92, yaw: Math.PI / 2 - .62, k: .83, guarda: .10 * Math.sin(t * .4) }, t, VIS.q, Math.round(VW * rs), Math.round(VH * rs), VW, VH, H3.via * H3.via * 1.6);
+  // dove si tocca per cambiare cattivo: il tuo, accanto al drago
+  { const m = gente[MY_SEAT], p = G3.proj(m.x, m.z, .80), c = G3.proj(m.x, m.z, m.y + m.h); if (p && c && H3.ent > 1) { const z = $('heroSpot').style, hh = p[1] - c[1]; z.left = p[0].toFixed(0) + 'px'; z.top = c[1].toFixed(0) + 'px'; z.width = (hh * .8).toFixed(0) + 'px'; z.height = hh.toFixed(0) + 'px'; } }
+  // granelli di luce nel controluce
   const b = hg, W = hcv.width, k = W / VW, M = H3.motes; b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, W, hcv.height); b.globalCompositeOperation = 'lighter';
-  while (M.length < 34) M.push({ x: 5.5 + Math.random() * 8, y: 13 + Math.random() * 7, h: Math.random() * 2.6, v: .07 + Math.random() * .12, p: Math.random() * TAU, s: .5 + Math.random() });
-  for (const m of M) { m.h += m.v * dt; m.p += dt; if (m.h > 2.8) m.h = .05; const p = G3.proj(m.x + Math.sin(m.p * .7) * .2, m.y, m.h); if (!p) continue; const d = Math.min(26, p[2] * .055 * m.s) * k; b.globalAlpha = (.35 + .35 * Math.sin(m.p * 1.7)) * Math.min(1, m.h * 3, (2.8 - m.h) * 2); b.drawImage(glowOf('255,215,130'), p[0] * k - d, p[1] * k - d, d * 2, d * 2); }
+  while (M.length < 26) M.push({ x: (Math.random() - .5) * 3.4, z: -1.4 + Math.random() * 1.6, h: .9 + Math.random() * 2.2, v: .04 + Math.random() * .08, p: Math.random() * TAU, s: .5 + Math.random() });
+  for (const m of M) { m.h += m.v * dt; m.p += dt; if (m.h > 3.2) m.h = .9; const p = G3.proj(m.x + Math.sin(m.p * .7) * .1, m.z, m.h); if (!p) continue; const d = p[2] * .035 * m.s * k; b.globalAlpha = .4 + .35 * Math.sin(m.p * 1.7); b.drawImage(glowOf('255,230,150'), p[0] * k - d, p[1] * k - d, d * 2, d * 2); }
   b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
 }
 function homeTick(now, dt) {
@@ -323,7 +316,7 @@ function setOpen() {
   segFill($('sDiff'), [['facile', 'Facile'], ['normale', 'Normale'], ['difficile', 'Difficile']], save.set.diff, v => { save.set.diff = v; persist(); });
   segFill($('sQ'), [['auto', 'Auto'], ['alta', 'Alta'], ['media', 'Media'], ['bassa', 'Bassa']], save.set.q, v => { save.set.q = v; persist(); resize(); });
   if (TRE) { $('box3').hidden = false; $('sAlt').value = save.set.alt; $('sDist').value = save.set.dist; $('sSens').value = save.set.sens; $('sMira').checked = !!save.set.mira; const pre = () => segFill($('sPre'), [['0', 'Alle spalle'], ['0.5', 'Più alta'], ['1', 'Da sopra']], String(+save.set.alt), v => { save.set.alt = +v; $('sAlt').value = v; persist(); pre(); if (match) match.still = ''; }); pre(); $('sAlt').oninput = e => { save.set.alt = +e.target.value; persist(); pre(); if (match) match.still = ''; };
-    segFill($('sTre'), [['si', '3D · solo Lupo'], ['no', 'Dall’alto · tutti']], save.set.tre === false ? 'no' : 'si', v => { save.set.tre = v === 'si'; persist(); $('solo3').hidden = !save.set.tre; }); $('solo3').hidden = save.set.tre === false;
+    segFill($('sTre'), [['si', '3D'], ['no', 'Dall’alto']], save.set.tre === false ? 'no' : 'si', v => { save.set.tre = v === 'si'; persist(); $('solo3').hidden = !save.set.tre; }); $('solo3').hidden = save.set.tre === false;
     segFill($('sCam'), [['dito', 'Col dito'], ['sola', 'Gira da sola']], save.set.cam, v => { save.set.cam = v; persist(); }); }
   show('sSet');
 }
@@ -340,7 +333,6 @@ $('wipeYes').onclick = () => { try { localStorage.removeItem(SKEY); } catch (e) 
 // ================= la partita =================
 let match = null;
 function pickTeams() {
-  if (T3()) return [['lupo', 'lupo', 'lupo'], ['lupo', 'lupo', 'lupo']];   // PROVA3: per ora in 3D c'è solo il Lupo
   const others = A.HERO_IDS.filter(k => k !== save.pick), sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const al = sh(others).slice(0, 2), en = sh(A.HERO_IDS).slice(0, 3);
   return [[save.pick, al[0], al[1]], en];
@@ -350,12 +342,11 @@ function startMatch(opt = {}) {
   const teams = opt.teams || pickTeams(), seed = opt.seed || (Date.now() % 1e9);
   const S = A.createArena({ seed, teams, human: !DEMO && opt.human !== false, abil: save.abil, diff: opt.diff || save.set.diff, allyDiff: 'normale' });
   const me = S.units[0];
-  const volo3 = MODO3 && HOME.tre && HOME.leave ? G3.salva() : null; VIS.yaw = 0; VIS.dy = 0; if (TRE) G3.reset();
+  VIS.yaw = 0; VIS.dy = 0; if (TRE) G3.reset();
   match = { S, me, seed, cam: { x: S.m.W / 2, y: me.y - 1 }, acc: 0, last: 0, count: FAST ? 0 : 3.2, paused: false, bgKey: '', bgs: {}, bgJobs: [], fx: [], nums: [], toasts: [], over: 0, endT: 0, shake: 0,
     perf: { ft: [], work: [], n: 0, t0: 0 }, tut: save.tut ? 0 : 1, tutMove: 0, tutAim: 0, labels: new Map(), deadT: 0, holdLast: -1 };
-  match.volo3 = volo3; for (const k of new Set(teams.flat())) prepHero(k, HE[k].h * TS);
+  for (const k of new Set(teams.flat())) prepHero(k, HE[k].h * TS);
   show(null); $('sHome').classList.remove('leave'); document.body.classList.remove('homeLeave'); HOME.leave = 0; document.body.classList.add('match'); music('battle'); resize();
-  if (MODO3 && save.pick !== 'lupo' && !DEMO) match.toasts.push({ txt: 'In 3D per ora c’è solo il Lupo: gli altri sono in Impostazioni, «Dall’alto»', col: '#ffd35a', t: 0 });
   goFull();
   inp.reset();
   return match;
@@ -1010,9 +1001,7 @@ function render3(M, dt, al, now) {
   if ((!col() || DEMO) && me.moving && !me.air && !M.paused) { const d = angD(Math.atan2(me.x - me.px, -(me.y - me.py)), VIS.yaw); if (Math.hypot(me.x - me.px, me.y - me.py) > .004) VIS.yaw += Math.sin(d) * 1.9 * save.set.sens * dt * (Math.abs(d) > 2.5 ? .3 : 1); }   // gira da sola: segue la strada che fai
   const sh = M.shake > 0 ? M.shake * .25 : 0; M.shake = Math.max(0, M.shake - dt); const rs = Math.min(DPR, G3.scala(VIS.q));
   G3.camera({ x: VIS.x + (sh ? (Math.random() - .5) * sh : 0), y: VIS.y + (sh ? (Math.random() - .5) * sh : 0), yaw: VIS.yaw, alt: +save.set.alt, dist: +save.set.dist }, VW, VH);
-  // si arriva dalla schermata iniziale senza stacchi; intanto il drago lascia il nido e vola via
-  let ex, li = lightAt(S.t); if (M.volo3) { if (!M.paused) M.voloT = (M.voloT || 0) + dt; const k = Math.min(1, M.voloT / 1.9), w = Math.max(0, M.voloT - .15) / 2.3; if (k < 1) G3.mescola(M.volo3, k); if (w < 1) ex = { drago: { ...DRAGO3, z: DRAGO3.z + w * w * 9, x: DRAGO3.x + w * w * 5, y: DRAGO3.y - w * w * 6, yaw: DRAGO3.yaw - Math.min(1, w * 2) * 2.2, vola: Math.min(1, w * 5) } }; if (k < 1 && li[2] === 0 && li[0] === 'giorno') li = ['oro', 'giorno', k]; if (k >= 1 && w >= 1) M.volo3 = null; }
-  G3.disegna(S, A, rngOf, al, t, dt, li, u => S.visibleTo(0, u), { u: me, x: px, y: py }, VIS.q, Math.round(VW * rs), Math.round(VH * rs), ex);
+  G3.disegna(S, A, rngOf, al, t, dt, lightAt(S.t), u => S.visibleTo(0, u), { u: me, x: px, y: py }, VIS.q, Math.round(VW * rs), Math.round(VH * rs));
   // quello che si scrive sopra
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(RES, 0, 0, RES, 0, 0); g.globalAlpha = 1;
   const nx = S.m.mine.x, ny = S.m.mine.y; if (!S.over && via3(giroP(nx, ny, 1.25, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - Math.max(0, S.eggT) / A.RULES.eggEvery), 32), .05)) { g.strokeStyle = 'rgba(255,211,90,.9)'; g.lineWidth = 3; g.stroke(); }

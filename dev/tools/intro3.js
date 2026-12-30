@@ -1,9 +1,0 @@
-// la schermata iniziale in 3D: volo, arrivo, partenza della partita (foto a tempi fissi, senza dipendere dalla velocità di qui)
-const { chromium } = require('/home/claude/.npm-global/lib/node_modules/@playwright/mcp/node_modules/playwright-core');
-(async () => { const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const ctx = await b.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: +(process.argv[2] || 1), hasTouch: true, isMobile: true }); const q = await ctx.newPage(); const errs = []; q.on('pageerror', e => errs.push(e.message)); q.on('console', m => m.type() === 'error' && !/ERR_|404/.test(m.text()) && errs.push(m.text().slice(0, 200)));
-  await q.goto('http://localhost:8870/dragon-arena/'); await q.evaluate(() => localStorage.setItem('dwa_save', JSON.stringify({ v: 1, tut: 1, pick: 'lupo', trophies: 214, set: { q: 'alta' } }))); await q.reload(); await q.waitForFunction(() => window.__DWA && __DWA.H3 && __DWA.H3.t > 0, null, { timeout: 30000 });
-  const v = [.02, .25, .5, .75]; for (let i = 0; i < v.length; i++) { await q.evaluate(x => { __DWA.H3.blocca = x; }, v[i]); await q.waitForTimeout(1600); await q.screenshot({ path: `/tmp/i${i}.png` }); }
-  await q.evaluate(() => { __DWA.H3.blocca = null; __DWA.H3.volo = .98; }); await q.waitForTimeout(4500); await q.screenshot({ path: '/tmp/i4.png' });
-  console.log(JSON.stringify(await q.evaluate(() => ({ tri: G3.tri | 0, err: G3.canvas.getContext('webgl2').getError() }))));
-  await q.click('#bPlay', { force: true }); for (let i = 5; i < 8; i++) { await q.waitForTimeout(700); await q.screenshot({ path: `/tmp/i${i}.png` }); }
-  console.log(errs.length ? [...new Set(errs)] : 'nessun errore'); await b.close(); })();
