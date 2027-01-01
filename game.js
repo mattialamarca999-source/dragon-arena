@@ -1,14 +1,14 @@
 /* Dragon Arena — schermate, disegni, comandi e suoni. Il motore della partita è in sim.js, i disegni dei cattivi in ng.js (gli stessi di Dragon War). */
 (() => {
 'use strict';
-const A = window.ARENA, HE = A.HEROES, $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const A = window.ARENA, HE = A.HEROES, CR = window.CRESCITA, $ = id => document.getElementById(id), TAU = Math.PI * 2;
 const QS = new URLSearchParams(location.search), DEMO = QS.has('demo'), FAST = QS.has('fast');
 
 // ================= salvataggio (solo su questo telefono, con chiavi sue: Dragon War non viene toccato) =================
 const SKEY = 'dwa_save', SET0 = { mus: .7, sfx: 1, vib: true, fps: false, diff: 'normale', q: 'auto', qAuto: 1, cam: 'dito', alt: 0, dist: 1, sens: 1, mira: true, tre: true };   // si parte un filo sotto la risoluzione piena: se il telefono va bene, sale da sola
 function loadSave() { try { const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const save = Object.assign({ v: 1, trophies: 0, pick: 'lupo', abil: 'cura', games: 0, wins: 0, tut: 0 }, loadSave());
-save.set = Object.assign({}, SET0, save.set || {});
+save.set = Object.assign({}, SET0, save.set || {}); CR.prepara(save);
 if (!HE[save.pick]) save.pick = 'lupo'; if (!A.ABILITIES[save.abil]) save.abil = 'cura'; if (!A.DIFF[save.set.diff]) save.set.diff = 'normale';
 const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -96,21 +96,22 @@ function prepRun(ms) {                                   // ne prepara finché c
 
 // ================= schermate =================
 let KEYNAV = false; addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter') KEYNAV = true; }, true); addEventListener('pointerdown', () => { KEYNAV = false; }, true);   // il fuoco sul primo tasto solo per chi usa la tastiera
-const SCR = ['sHome', 'sPick', 'sHelp', 'sSet', 'sPause', 'sEnd'];
+const SCR = ['sHome', 'sPick', 'sShop', 'sEgg', 'sHelp', 'sSet', 'sPause', 'sEnd'];
 let scrBack = 'sHome';
 function show(id) { for (const s of SCR) $(s).hidden = s !== id; if (id && KEYNAV) { const f = $(id).querySelector('button'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true }); } }   // il fuoco sul primo tasto (tastiera) solo dopo che l'utente ha toccato qualcosa
 function homeFill() {
   $('trofN').textContent = save.trophies;
   if (HOME.k !== save.pick) { HOME.k = save.pick; HOME.inT = 0; }   // cattivo nuovo: la scena si ricompone
-  $('myName').textContent = HE[save.pick].name;
+  $('myName').textContent = HE[save.pick].name; $('bShop').classList.toggle('pal', CR.gratis(save)); $('bShop').setAttribute('aria-label', CR.gratis(save) ? 'Negozio, uovo gratis da aprire' : 'Negozio');
 }
 function goHome() { const hs = $('hscene'); hs.classList.remove('in'); void hs.offsetWidth; hs.classList.add('in'); const h = $('sHome'); h.classList.remove('leave'); h.hidden = true; void h.offsetWidth; show('sHome'); homeFill(); music('menu'); document.body.classList.remove('match', 'homeLeave'); HOME.leave = 0; HOME.inT = 0; H3.ent = calmo() ? 9 : 0; H3.via = 0; }   // le entrate animate ripartono ogni volta
 $('bPlay').onclick = () => { if (HOME.leave) return; UIS.go(); HOME.leave = 1; $('sHome').classList.add('leave'); document.body.classList.add('homeLeave'); setTimeout(() => startMatch(), 260); };   // si entra nell'arena: la scena si avvicina e i tasti escono
 $('heroSpot').onclick = () => { UIS.click(); pickOpen(); };
 $('bPick').onclick = () => { UIS.click(); pickOpen(); };
+$('bShop').onclick = () => { UIS.click(); shopOpen(); };
 $('bHelp').onclick = () => { UIS.click(); show('sHelp'); };
 $('bSet').onclick = () => { UIS.click(); scrBack = 'sHome'; setOpen(); };
-$('helpBack').onclick = $('pickBack').onclick = () => { UIS.back(); goHome(); };
+$('helpBack').onclick = $('pickBack').onclick = $('shopBack').onclick = () => { UIS.back(); goHome(); };
 $('setBack').onclick = () => { UIS.back(); if (scrBack === 'sPause') show('sPause'); else goHome(); };
 
 // ================= la scena del menu: «il Cenacolo» — i cattivi a tavola come nell'Ultima Cena, al centro la mascotte (il drago con gli occhiali) =================
@@ -286,29 +287,93 @@ function homeTick(now, dt) {
 }
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
 const outBack = t => { const c = 1.9; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; };
-// scelta del cattivo
+// scelta del cattivo, livelli e potenziamenti
 let pickK = save.pick, pickA = save.abil;
+const fmtN = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), foto = k => 'fig/' + k + '.webp', CORTO = { reginanevi: 'Regina Nevi' };
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const ico = (n, c) => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); if (c) v.setAttribute('class', c); u.setAttribute('href', '#' + n); v.append(u); return v; };
+const img = (k, alt = '') => { const e = el('img'); e.src = foto(k); e.alt = alt; e.decoding = 'async'; return e; };
+function soldi() { for (const e of document.querySelectorAll('.nOro')) e.textContent = fmtN(save.oro); for (const e of document.querySelectorAll('.nRub')) e.textContent = fmtN(save.ru); }
+function barFr(f, t, lungo) {                                        // la barretta dei frammenti: sempre con il numero scritto
+  const i = f.querySelector('i'), e = f.querySelector('em'), w = lungo ? ' frammenti' : ''; f.classList.remove('si'); i.style.width = '0%';
+  if (!t.mio) { i.style.width = Math.min(100, t.ha / t.serve * 100) + '%'; e.textContent = t.ha + '/' + t.serve + w; }
+  else if (t.max) e.textContent = 'Massimo'; else if (t.pronto && !lungo) { f.classList.add('si'); i.style.width = '100%'; e.textContent = 'Pronto'; }
+  else if (t.serve) { i.style.width = Math.min(100, t.ha / t.serve * 100) + '%'; f.classList.toggle('si', t.okFr); e.textContent = t.ha + '/' + t.serve + w; } else e.textContent = lungo ? (t.ha ? t.ha + w : 'Basta l’oro') : 'Livello ' + t.liv;
+}
 function pickOpen() {
   pickK = save.pick; pickA = save.abil; const box = $('cards');
-  const RO = ['comune', 'raro', 'epico', 'leggendario'];
-  if (!box.children.length) for (const k of A.HERO_IDS.slice().sort((a, b) => RO.indexOf(HE[a].rar) - RO.indexOf(HE[b].rar))) {
-    const b = document.createElement('button'); b.className = 'card'; b.dataset.k = k; b.setAttribute('aria-label', HE[k].name + ', ' + HE[k].role + ', ' + A.RARITY[HE[k].rar].name); b.style.setProperty('--rar', A.RARITY[HE[k].rar].col);
-    const c = document.createElement('canvas'); c.width = 230; c.height = 200; c.setAttribute('aria-hidden', 'true'); b.append(c);
-    const nm = document.createElement('b'); nm.textContent = HE[k].name; const rl = document.createElement('small'); rl.textContent = A.RARITY[HE[k].rar].name; b.append(nm, rl);
+  if (!box.children.length) for (const k of A.HERO_IDS.slice().sort((a, b) => CR.rar(a) - CR.rar(b))) {
+    const b = el('button', 'card'); b.dataset.k = k; b.style.setProperty('--rar', A.RARITY[HE[k].rar].col);
+    const im = el('div', 'im'); im.append(img(k)); const f = el('span', 'fx'); f.append(el('i'), el('em')); b.append(im, el('span', 'lv'), ico('iLuc', 'lk'), el('b', '', CORTO[k] || HE[k].name), f);
     b.onclick = () => { UIS.click(); pickK = k; pickFill(); }; box.append(b);
-    const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(115, 188, 56, 11, 0, 0, TAU); x.fill(); NG.sprFree(); drawHero(x, k, 115, 186, 178 * (.62 + .38 * HE[k].h / 1.75), { t: .4, id: 1 }, false);
   }
   const ab = $('abils'); if (!ab.children.length) for (const a of Object.keys(A.ABILITIES)) { const b = document.createElement('button'); b.textContent = A.ABILITIES[a].name; b.dataset.a = a; b.onclick = () => { UIS.click(); pickA = a; pickFill(); }; ab.append(b); }
   pickFill(); show('sPick');
 }
 function pickFill() {
-  const H = HE[pickK];
-  for (const b of $('cards').children) b.setAttribute('aria-pressed', b.dataset.k === pickK ? 'true' : 'false');
+  const H = HE[pickK], T = CR.stato(save, pickK), lv = T.mio ? T.liv : 1, v = CR.valori(pickK, lv), n = T.mio && !T.max ? CR.valori(pickK, lv + 1) : null; soldi();
+  for (const b of $('cards').children) { const k = b.dataset.k, t = CR.stato(save, k); b.setAttribute('aria-pressed', k === pickK ? 'true' : 'false'); b.classList.toggle('no', !t.mio); b.querySelector('.lv').textContent = t.mio ? t.liv : ''; b.querySelector('.lv').style.display = t.mio ? '' : 'none'; b.querySelector('.lk').style.display = t.mio ? 'none' : ''; barFr(b.querySelector('.fx'), t);
+    b.setAttribute('aria-label', `${HE[k].name}, ${HE[k].role}, ${A.RARITY[HE[k].rar].name}, ` + (t.mio ? `livello ${t.liv}${t.pronto ? ', si può potenziare' : ''}` : `da trovare, ${t.ha} frammenti su ${t.serve}`)); }
   for (const b of $('abils').children) b.setAttribute('aria-pressed', b.dataset.a === pickA ? 'true' : 'false');
-  $('pName').textContent = H.name; $('pRole').textContent = H.role + ' · ' + A.RARITY[H.rar].name; $('pRole').style.color = A.RARITY[H.rar].col; $('pAtk').textContent = H.txt[0]; $('pSup').textContent = H.txt[1]; $('abTxt').textContent = 'Abilità, 3 volte per partita: ' + A.ABILITIES[pickA].txt.charAt(0).toLowerCase() + A.ABILITIES[pickA].txt.slice(1);
-  $('pHp').style.width = Math.round(H.hp / 8000 * 100) + '%'; $('pSpd').style.width = Math.round((H.spd - 1.6) / 1.3 * 100) + '%'; $('pRng').style.width = Math.round(Math.min(1, H.atk.range / 10.5) * 100) + '%';
+  $('pImg').src = foto(pickK); $('pName').textContent = H.name; $('pRole').textContent = H.role + ' · ' + A.RARITY[H.rar].name; $('pRole').style.color = A.RARITY[H.rar].col; $('pAtk').textContent = H.txt[0]; $('pSup').textContent = H.txt[1]; $('abTxt').textContent = 'Abilità, 3 volte: ' + A.ABILITIES[pickA].txt.charAt(0).toLowerCase() + A.ABILITIES[pickA].txt.slice(1);
+  $('pLv').textContent = T.mio ? 'Livello ' + T.liv : 'Da trovare'; barFr($('pFr'), T, true);
+  const box = $('pStat'); box.textContent = ''; const riga = (nome, w, u, val, piu) => { const b = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, w) + '%'; b.append(i); if (u) { const z = el('u'); z.style.left = Math.min(100, w) + '%'; z.style.width = Math.max(1.5, Math.min(100 - w, u)) + '%'; b.append(z); } const e = el('em', '', val); if (piu) { e.append(' '); e.append(el('small', '', '+' + fmtN(piu))); } box.append(el('span', '', nome), b, e); };
+  const num = (nome, a, q, mx, di = '', m = 1) => riga(nome, a * m / mx * 100, q ? (q - a) * m / mx * 100 : 0, fmtN(a) + di, q ? q - a : 0);
+  num('Vita', v.vita, n && n.vita, 11500); num('Danno', v.danno, n && n.danno, 2600, v.colpi > 1 ? '×' + v.colpi : '', v.colpi); if (v.sup) num('Super', v.sup, n && n.sup, 3600, v.supS ? '/s' : '', v.supS ? 3 : 1); else riga('Super', 50, 0, 'Speciale');
+  riga('Velocità', (H.spd - 1.6) / 1.4 * 100, 0, H.spd >= 2.6 ? 'Veloce' : H.spd >= 2.3 ? 'Media' : 'Lenta'); riga('Gittata', H.atk.range / 10.5 * 100, 0, H.atk.range >= 7 ? 'Lunga' : H.atk.range >= 4 ? 'Media' : 'Corta');
+  const up = $('pUp'), ok = $('pickOk'); up.hidden = !T.mio; up.disabled = T.mio && (T.max || !T.pronto); up.classList.toggle('pic', T.mio && !T.max && !T.pronto); up.textContent = '';
+  if (T.mio) { if (T.max) up.textContent = 'Livello massimo'; else if (!T.okFr) up.textContent = T.serve - T.ha === 1 ? 'Manca 1 frammento' : `Mancano ${T.serve - T.ha} frammenti`; else if (!T.okOro) up.textContent = `Ti mancano ${fmtN(T.costo - save.oro)} oro`; else { const c = el('span'); c.append(ico('iOro'), fmtN(T.costo)); up.append('Potenzia', c); } }
+  ok.disabled = !T.mio; ok.textContent = T.mio ? 'Scegli' : T.serve - T.ha === 1 ? 'Manca 1 frammento' : `Mancano ${T.serve - T.ha} frammenti`; ok.classList.toggle('pic', !T.mio); ok.style.gridColumn = T.mio ? '' : '1 / -1';
 }
-$('pickOk').onclick = () => { UIS.go(); save.pick = pickK; save.abil = pickA; persist(); goHome(); };
+$('pUp').onclick = () => { if (!CR.potenzia(save, pickK)) return; persist(); UIS.win(); vib(25); const i = $('pImg'); i.classList.remove('su'); void i.offsetWidth; i.classList.add('su'); pickFill(); };
+$('pickOk').onclick = () => { if (!CR.mio(save, pickK)) return; UIS.go(); save.pick = pickK; save.abil = pickA; persist(); goHome(); };
+
+// ---------- negozio: uova e frammenti, stessi nomi e prezzi di Dragon War ----------
+let shTab = 'uova', uovoN = 0;
+const UCOL = { giorno: ['#f4ffe0', '#7ad86a', '#1a6a3c', '#0e4a2a'], base: ['#ffe9ff', '#a85ad8', '#3a1470', '#2a0c52'], grande: ['#e4f6ff', '#4a9af0', '#143a90', '#0c2766'], legg: ['#fffbe0', '#ffc040', '#a84a10', '#7a3008'] };
+function uovoSvg(c, h) { const n = 'uv' + (++uovoN); let sc = ''; for (let y = 40, r = 0; y < 150; y += 17, r++) for (let x = r % 2 ? -2 : 9; x < 130; x += 22) sc += `<path d="M${x - 11} ${y}q11 13 22 0" fill="none" stroke="${c[3]}" stroke-width="3" opacity=".55" stroke-linecap="round"/>`;
+  const d = 'M60 5C28 5 8 58 8 92c0 32 24 55 52 55s52-23 52-55C112 58 92 5 60 5z'; return `<svg viewBox="0 0 120 154" height="${h}" aria-hidden="true"><defs><radialGradient id="${n}" cx="36%" cy="26%" r="85%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".35" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><clipPath id="${n}c"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#${n})"/><g clip-path="url(#${n}c)">${sc}<ellipse cx="42" cy="42" rx="14" ry="22" fill="#fff" opacity=".35" transform="rotate(24 42 42)"/></g></svg>`; }
+function prezzo(b, p) { b.textContent = ''; b.append(ico(p.oro ? 'iOro' : 'iRub', 'm'), fmtN(p.oro || p.ru)); }
+function shopOpen() { shTab = 'uova'; shopFill(); show('sShop'); }
+function shopFill() {
+  soldi(); const tb = $('shTab'); if (!tb.children.length) for (const [v, t] of [['uova', 'Uova'], ['fr', 'Frammenti']]) { const b = el('button', '', t); b.dataset.v = v; b.onclick = () => { UIS.click(); shTab = v; shopFill(); }; tb.append(b); }
+  for (const b of tb.children) b.setAttribute('aria-pressed', b.dataset.v === shTab ? 'true' : 'false');
+  const box = $('shUova'), manca = A.HERO_IDS.some(k => !CR.mio(save, k)); box.textContent = ''; box.hidden = shTab === 'prob'; $('shTabP').hidden = shTab !== 'prob'; $('shProb').textContent = shTab === 'prob' ? 'Torna alle uova' : 'Probabilità delle uova';
+  const carta = (col, fig, nome, txt, p, puo, fa, chiuso) => { const c = el('div', 'uo'), u = el('div', 'ui'), b = el('button', 'big'); c.style.setProperty('--rar', col); if (typeof fig === 'string') u.innerHTML = fig; else u.append(fig); if (chiuso) { b.textContent = chiuso; b.disabled = true; } else if (!p) { b.textContent = 'Gratis'; b.classList.add('gr'); } else prezzo(b, p); b.setAttribute('aria-label', `${nome}: ` + (chiuso || (p ? `${p.oro || p.ru} ${p.oro ? 'oro' : 'Rubini'}` : 'gratis'))); if (!chiuso && p && !puo) { b.disabled = true; } b.onclick = fa; c.append(u, el('b', '', nome), el('small', '', txt), b); box.append(c); };
+  if (shTab === 'uova') {
+    const U = CR.UOVA, P = CR.PREZZO, R = A.RARITY, puo = p => p.oro ? save.oro >= p.oro : save.ru >= p.ru, compra = t => () => { const o = CR.compra(save, t); if (o) { persist(); eggOpen(t, o); } };
+    carta(R.comune.col, uovoSvg(UCOL.giorno, 100), 'Uovo del giorno', 'Uno gratis al giorno', null, true, () => { const o = CR.uovoGratis(save); if (o) { persist(); eggOpen('giorno', o); } }, CR.gratis(save) ? '' : 'Torna domani');
+    carta(R.raro.col, uovoSvg(UCOL.base, 103), U.base.nome, U.base.txt, P.base, puo(P.base), compra('base')); carta(R.epico.col, uovoSvg(UCOL.grande, 110), U.grande.nome, U.grande.txt, P.grande, puo(P.grande), compra('grande')); carta(R.leggendario.col, uovoSvg(UCOL.legg, 115), U.legg.nome, U.legg.txt, P.legg, puo(P.legg), compra('legg'));
+    const n = CR.GARANTITO - save.senza; $('shGar').textContent = !manca ? 'Hai trovato tutti e 18 i cattivi: le uova danno oro, Rubini e frammenti' : n <= 1 ? 'Il prossimo uovo ha di sicuro un cattivo nuovo' : `Un cattivo nuovo garantito entro ${n} uova`;
+  } else if (shTab === 'fr') {
+    for (const o of CR.bottega(save)) { const t = CR.stato(save, o.k); carta(A.RARITY[HE[o.k].rar].col, img(o.k), CORTO[o.k] || HE[o.k].name, `${o.n} frammenti · ` + (t.mio ? 'livello ' + t.liv : `${t.ha}/${t.serve}`), o, o.oro ? save.oro >= o.oro : save.ru >= o.ru, () => { const q = CR.compraFr(save, o.i); if (!q) return; persist(); if (q.nuovi.length) { eggOpen(null, q); return; } UIS.egg(); sfx('coins1'); shopFill(); }, o.preso ? 'Preso' : ''); }
+    $('shGar').textContent = 'Le offerte cambiano a mezzanotte';
+  } else {
+    const q = $('shTabP'), U = CR.UOVA, D = CR.DENTRO; q.textContent = ''; const t = el('table'), h = el('tr'); for (const x of ['', ...CR.RO.map(k => A.RARITY[k].name)]) h.append(el('th', '', x)); const th = el('thead'); th.append(h); const b = el('tbody'); t.append(th, b);
+    const riga = (n, l) => { const r = el('tr'); r.append(el('td', '', n)); for (const x of l) r.append(el('td', '', x)); b.append(r); };
+    for (const k of ['base', 'grande', 'legg']) riga(U[k].nome, U[k].prob.map(x => x ? x + '%' : '—')); riga('Cosa contiene: oro', D.map(d => `${d.oro[0]}–${d.oro[1]}`)); riga('Frammenti', D.map(d => d.fr)); riga('Rubini', D.map(d => d.ru || '—')); riga('Cattivo nuovo', D.map(d => d.nuovo ? Math.round(d.nuovo * 100) + '%' : '—'));
+    q.append(t, el('p', 'muted', `Uovo del giorno = Uovo di Drago. Dopo ${CR.GARANTITO - 1} uova senza un cattivo nuovo, il ${CR.GARANTITO}º lo contiene di sicuro.`)); $('shGar').textContent = '';
+  }
+}
+$('shProb').onclick = () => { UIS.click(); shTab = shTab === 'prob' ? 'uova' : 'prob'; shopFill(); };
+// l'uovo si tocca: a ogni tocco può salire di rarità, poi si apre (come in Dragon War)
+const EG = { o: null, r: 0, fatto: false, t: 0 };
+const ECOL = [['#f6fbff', '#a8b4c0', '#4c5866', '#37424e'], UCOL.grande, UCOL.base, UCOL.legg];
+function eggOpen(tipo, o) { EG.o = o; EG.r = tipo === 'grande' ? 1 : tipo === 'legg' ? 2 : 0; EG.fatto = false; EG.t = 0; $('egP').hidden = true; $('egOk').hidden = true; $('egU').hidden = false; $('egT').textContent = 'Tocca l’uovo'; eggDraw(); show('sEgg'); UIS.egg(); if (!tipo) eggFine(); }
+function eggDraw() { const c = A.RARITY[CR.RO[EG.r]]; $('sEgg').style.setProperty('--rc', c.col); $('egU').innerHTML = uovoSvg(ECOL[EG.r], 190); $('egN').textContent = c.name; }
+function eggTap() {
+  if (EG.fatto || !EG.o || performance.now() - EG.t < 380) return; EG.t = performance.now(); vib(18);
+  if (EG.r < EG.o.rar) { EG.r++; eggDraw(); (EG.r === 3 ? UIS.win : UIS.egg)(); const u = $('egU').firstElementChild; u.classList.add('tr'); return; }
+  const u = $('egU').firstElementChild; u.classList.remove('tr'); void u.getBoundingClientRect(); u.classList.add('tr'); EG.fatto = true; UIS.pop(); setTimeout(eggFine, calmo() ? 0 : 340);
+}
+function eggFine() {
+  const o = EG.o, p = $('egP'); EG.fatto = true; p.textContent = ''; $('egU').hidden = true; $('egT').textContent = ''; let n = 0; const pz = (fig, tit, sub, col, cl) => { const d = el('div', 'pz' + (cl ? ' ' + cl : '')); if (col) d.style.setProperty('--rar', col); d.style.animationDelay = (n++ * .12) + 's'; d.append(fig, el('b', '', tit), el('small', '', sub)); p.append(d); };
+  for (const k of o.nuovi) pz(img(k), HE[k].name, 'Cattivo nuovo! · ' + A.RARITY[HE[k].rar].name, A.RARITY[HE[k].rar].col, 'nv');
+  if (o.oro) pz(ico('iOro'), '+' + o.oro, 'oro'); if (o.ru) pz(ico('iRub'), '+' + o.ru, 'Rubini', '#ff4a68'); for (const f of o.fr) pz(img(f.k), '+' + f.n, `frammenti di ${HE[f.k].name}`, A.RARITY[HE[f.k].rar].col);
+  if (o.nuovi.length) { $('egN').textContent = o.nuovi.length > 1 ? 'Cattivi nuovi!' : 'Cattivo nuovo!'; UIS.win(); sfx('vroar2', { vol: .5 }); } else sfx('coins1'); p.hidden = false; $('egOk').hidden = false;
+}
+$('egU').onclick = e => { e.stopPropagation(); eggTap(); }; $('sEgg').onclick = () => eggTap();
+$('egOk').onclick = e => { e.stopPropagation(); UIS.click(); EG.o = null; shopFill(); show('sShop'); };
 // impostazioni
 function segFill(box, list, cur, on) {
   if (!box.children.length) for (const [v, txt] of list) { const b = document.createElement('button'); b.textContent = txt; b.dataset.v = v; b.onclick = () => { UIS.click(); on(v); segFill(box, list, v, on); }; box.append(b); }
@@ -331,7 +396,7 @@ $('sVib').onchange = e => { save.set.vib = e.target.checked; persist(); vib(20);
 $('sFps').onchange = e => { save.set.fps = e.target.checked; persist(); };
 $('bWipe').onclick = () => { $('wipeBox').hidden = false; $('wipeNo').focus(); };
 $('wipeNo').onclick = () => { $('wipeBox').hidden = true; };
-$('wipeYes').onclick = () => { try { localStorage.removeItem(SKEY); } catch (e) {} Object.assign(save, { trophies: 0, pick: 'lupo', abil: 'cura', games: 0, wins: 0, tut: 0, set: Object.assign({}, SET0) }); persist(); resize(); setOpen(); };
+$('wipeYes').onclick = () => { try { localStorage.removeItem(SKEY); } catch (e) {} Object.assign(save, { trophies: 0, pick: 'lupo', abil: 'cura', games: 0, wins: 0, tut: 0, miei: null, liv: {}, fr: {}, oro: 0, ru: 0, senza: 0, rec: 0, trag: 0, uovoG: '', bott: null, set: Object.assign({}, SET0) }); CR.prepara(save); persist(); resize(); setOpen(); };
 
 // ================= la partita =================
 let match = null;
@@ -343,7 +408,8 @@ function pickTeams() {
 function startMatch(opt = {}) {
   MODO3 = !!(TRE && G3.on && save.set.tre !== false);
   const teams = opt.teams || pickTeams(), seed = opt.seed || (Date.now() % 1e9);
-  const S = A.createArena({ seed, teams, human: !DEMO && opt.human !== false, abil: save.abil, diff: opt.diff || save.set.diff, allyDiff: 'normale' });
+  const lb = CR.livBot(save, teams[0][0]), levels = opt.levels || (DEMO ? null : [[CR.liv(save, teams[0][0]), lb, lb], [lb, lb, lb]]);   // i bot crescono coi trofei
+  const S = A.createArena({ seed, teams, levels, human: !DEMO && opt.human !== false, abil: save.abil, diff: opt.diff || save.set.diff, allyDiff: 'normale' });
   const me = S.units[0];
   VIS.yaw = 0; VIS.dy = 0; if (TRE) G3.reset();
   match = { S, me, seed, cam: { x: S.m.W / 2, y: me.y - 1 }, acc: 0, last: 0, count: FAST ? 0 : 3.2, paused: false, bgKey: '', bgs: {}, bgJobs: [], fx: [], nums: [], toasts: [], over: 0, endT: 0, shake: 0,
@@ -361,16 +427,19 @@ $('bQuit').onclick = () => { UIS.back(); match = null; goHome(); };
 $('bAgain').onclick = () => { UIS.go(); startMatch(); };
 $('bMenu').onclick = () => { UIS.back(); match = null; goHome(); };
 
+function premiFine(o) {                                              // cosa si porta a casa: oro, frammenti, Rubini, magari un cattivo nuovo
+  const b = $('endPr'); b.textContent = ''; const q = (f, t, c) => { const e = el('span', c || ''); e.append(f, t); b.append(e); }; q(ico('iOro'), '+' + o.oro); for (const f of o.fr) q(img(f.k), `+${f.n} ${HE[f.k].name}`); if (o.ru) q(ico('iRub'), '+' + o.ru); for (const k of o.nuovi) q(img(k), `Nuovo: ${HE[k].name}!`, 'nv');
+}
 function endMatch() {
   const S = match.S, r = S.result, me = match.me, win = r.win === 0, draw = r.win < 0;
   const d = draw ? 0 : win ? 8 : -4, before = save.trophies;
-  if (!DEMO) { save.trophies = Math.max(0, save.trophies + d); save.games++; if (win) save.wins++; save.tut = 1; autoQuality(); persist(); }   // la partita guardata (prova) non conta
+  if (!DEMO) { save.trophies = Math.max(0, save.trophies + d); save.games++; if (win) save.wins++; save.tut = 1; premiFine(CR.premi(save, win ? 1 : draw ? 0 : -1)); autoQuality(); persist(); }   // la partita guardata (prova) non conta
   const h = $('endT'); h.textContent = draw ? 'Pareggio' : win ? 'Vittoria!' : 'Sconfitta'; h.className = draw ? 'draw' : win ? 'win' : 'lose';
   $('endWhy').textContent = r.why === 'tempo' ? `Tempo scaduto · uova ${r.eggs[0]} a ${r.eggs[1]}` : (win ? 'La tua squadra ha tenuto le uova fino alla fine' : 'Gli altri hanno tenuto le uova fino alla fine');
   const dd = save.trophies - before; $('endTrof').textContent = save.trophies; const dl = $('endDl'); dl.textContent = (dd > 0 ? '+' : dd < 0 ? '−' : '±') + Math.abs(dd); dl.className = 'dl' + (dd > 0 ? ' up' : dd < 0 ? ' dn' : '');
   const tb = $('endTab'); tb.textContent = '';
   for (const u of S.units) { const tr = document.createElement('tr'); if (u === me) tr.className = 'me'; tr.style.color = u.team ? '#ffb0a8' : '';
-    for (const v of [(u === me ? 'Tu · ' : '') + u.H.name + (u.team ? ' (avv.)' : ''), u.stats.eggs, u.stats.kills, u.stats.dmg, Math.round(u.stats.heal)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); }
+    for (const v of [(u === me ? 'Tu · ' : '') + u.H.name + (u.team ? ' (avv.)' : ''), u.stats.eggs, u.stats.kills, Math.round(u.stats.dmg), Math.round(u.stats.heal)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); }
   (win ? UIS.win : draw ? UIS.beep : UIS.lose)(); music(null);
   show('sEnd');
 }

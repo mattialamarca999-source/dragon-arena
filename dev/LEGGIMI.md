@@ -113,3 +113,12 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - Menu nitido: `home3Tick` lo disegna coi pixel veri del telefono (`NIT`, fino a 2,8 per punto) a 30 volte al secondo e scende da solo di un gradino se è lento, mai sotto 1,7. Non usa più la qualità della partita (`VIS.q`), che lo sgranava.
 - Atmosfera della partita (fine di `api.disegna`): `fascio` fasci di luce, `aria` pulviscolo di giorno e lucciole di notte con la macchia di luce per terra, `bordo` bordi scuri, `fronde` luce tra le foglie, bruma bassa in `nebbia`. A qualità minima ne disegna la metà.
 - Pelo coi bordi morbidi (`SAMPLE_ALPHA_TO_COVERAGE`), stoffe e ali levigate da `realistico/catt/liscia.py`; il drago si rifà con `./drago drago.bin .82` e `b64drago.py`.
+
+## Crescita dei cattivi (1 gennaio 2027): sul sito
+- Bozze approvate da Mattia (`bozze/crescita3d.html`). Scelte sue: chi giocava già tiene tutti e 18 i cattivi dal livello 1; chi è nuovo parte con Lupo, Orco, Uncino; i Rubini si vincono solo giocando; il livello dei bot sale coi trofei.
+- `src/crescita.js`: tutte le regole (costi, frammenti, uova, bottega, premi, traguardi, livello dei bot), senza schermo. Livello in partita: `levels` in `createArena`, `RULES.perLevel` = 4% su vita, danni e Super. A livello 1 le partite sono identiche a prima.
+- Bot: 1 livello ogni 60 trofei, mai più di un livello sopra il cattivo usato. Traguardo: 10 Rubini ogni 25 trofei nuovi (sul record).
+- Salvataggio (stessa chiave `dwa_save`): `miei, liv, fr, oro, ru, senza, rec, trag, uovoG, bott`. `CR.prepara` lo completa e lo ripulisce.
+- Ritratti in `src/fig/` fatti dai modelli 3D: `tools/figure3.js`, poi `tools/ritaglia.py`.
+- Prove: `tools/livelli.js` (quanto pesa un livello), `tools/carriera.js` (carriere simulate e probabilità delle uova), `tools/crescita3.js` (schermate e salvataggio).
+- Misure: un livello di differenza vale circa 2 punti sulle vittorie. Giocatore medio: Lupo al 5 in 21 partite, al 10 in 186; tutti i comuni in 71, tutti e 18 in 259.

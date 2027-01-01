@@ -1,0 +1,5 @@
+// quanto conta il livello: il cattivo del giocatore (posto 0) a un livello diverso dagli altri cinque. uso: node livelli.js [partite]
+const A = require('../src/sim.js'), ids = A.HERO_IDS, N = +process.argv[2] || 800; let s = 99; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
+const pick = n => { const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+for (const [L, M] of (process.argv[3] ? JSON.parse(process.argv[3]) : [[1, 1], [10, 10], [1, 2], [3, 5], [5, 3], [7, 4], [10, 5], [10, 1]])) { let w = 0, d = 0, t = 0, k = 0; for (let g = 0; g < N; g++) { const S = A.createArena({ seed: 5000 + g, teams: [pick(3), pick(3)], human: false, levels: [[L, M, M], [M, M, M]] }); let n = 0; while (!S.over && n < 24000) { S.step(null); n++; S.ev.length = 0; } t += S.t; if (S.result && S.result.win === 0) w++; else if (!S.result || S.result.win < 0) d++; k += S.units[0].stats.kills; }
+  console.log(`tu livello ${L}, bot ${M}: vinte ${(100 * (w + d / 2) / N).toFixed(1)}% · durata ${(t / N).toFixed(0)} s · abbattuti da te ${(k / N).toFixed(2)}`); }

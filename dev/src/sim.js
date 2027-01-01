@@ -126,7 +126,7 @@ const DIFF = {                                          // come giocano i cattiv
   normale:   { aim: .095, react: .3, think: .16, sup: .85, lead: .8, focus: .45, dodge: 1 },
   difficile: { aim: .035, react: .12, think: .1, sup: 1,   lead: 1, focus: .8, dodge: .55 }
 };
-const RULES = { eggEvery: 7, eggWin: 10, hold: 15, time: 180, respawn: 3, spawnShield: 1.5, regenWait: 3, regenRate: .1, supEvery: 60, reveal: .8, seeNear: 2.2, pick: .62 };
+const RULES = { perLevel: .04,  eggEvery: 7, eggWin: 10, hold: 15, time: 180, respawn: 3, spawnShield: 1.5, regenWait: 3, regenRate: .1, supEvery: 60, reveal: .8, seeNear: 2.2, pick: .62 };
 
 // ---------- numeri a caso ripetibili (le partite di prova si possono rifare uguali) ----------
 function rngOf(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -178,8 +178,8 @@ function createArena(o) {
   const S = { m, t: 0, over: false, result: null, units: [], shots: [], areas: [], traps: [], eggs: [], fx: [], ev: [], eggT: 2.5, eggId: 0, hold: { team: -1, t: RULES.hold }, teamEggs: [0, 0], human: null, mode: 'uova', paused: false, timeLeft: RULES.time };
   let uid = 0;
   const addUnit = (team, slot, k, human, abil) => {
-    const H = HEROES[k], sp = m.spawns[team][slot];
-    const u = { id: ++uid, team, slot, k, H, x: sp[0], y: sp[1], px: sp[0], py: sp[1], vx: 0, vy: 0, r: .36, hp: H.hp, maxHp: H.hp, ammo: H.ammo, cdT: 0, sup: 0, face: team ? Math.PI / 2 : -Math.PI / 2, dirX: team ? -1 : 1,
+    const H = HEROES[k], sp = m.spawns[team][slot], lv = Math.max(1, (o.levels && o.levels[team] && o.levels[team][slot]) || 1), km = 1 + RULES.perLevel * (lv - 1);   // livello: più vita, danni e Super; velocità e gittata no
+    const u = { id: ++uid, team, slot, k, H, x: sp[0], y: sp[1], px: sp[0], py: sp[1], vx: 0, vy: 0, r: .36, lv, km, hp: Math.round(H.hp * km), maxHp: Math.round(H.hp * km), ammo: H.ammo, cdT: 0, sup: 0, face: team ? Math.PI / 2 : -Math.PI / 2, dirX: team ? -1 : 1,
       abil: abil || 'cura', abilUses: ABIL_USES, abilCd: 0, eggs: 0, dead: false, respawnT: 0, invT: RULES.spawnShield, stunT: 0, rootT: 0, slowT: 0, shieldT: 0, calmT: 0, revealT: 0, inBush: false,
       hitT: 0, atkT: 9, supT: 9, ph: 0, moving: false, air: null, knock: null, pull: null, dash: null, charge: null, slowK: 0, rageT: 0, vanishT: 0, stoneT: 0, poison: null, human: !!human,
       bot: human ? null : { thinkT: rnd() * .2, path: null, pathI: 0, pathT: 0, gx: sp[0], gy: sp[1], mode: 'advance', tgt: null, seen: new Map(), strafe: rnd() < .5 ? -1 : 1, strafeT: 1 + rnd(), stuckT: 0, lx: sp[0], ly: sp[1], side: 0, sideT: 0, wantFire: 0 },
@@ -227,14 +227,15 @@ function createArena(o) {
     if (tgt.invT > 0) return 0;
     if (src && src.rageT > 0 && kind !== 'dot') amt *= src.H.sup.mult;   // Furia dell'Orco
     if (tgt.shieldT > 0) amt *= .45;
+    const base = amt; if (src) amt *= src.km;   // la Super si carica sul danno base: il livello non la fa arrivare prima
     amt = Math.round(amt); const real = Math.min(amt, tgt.hp);
     tgt.hp -= amt; tgt.hitT = .12; tgt.calmT = 0; tgt.revealT = RULES.reveal;
-    if (src && src !== tgt) { src.stats.dmg += real; if (kind !== 'sup') src.sup = Math.min(1, src.sup + amt / src.H.sup.cost); src.revealT = Math.max(src.revealT, RULES.reveal); }
+    if (src && src !== tgt) { src.stats.dmg += real; if (kind !== 'sup') src.sup = Math.min(1, src.sup + Math.round(base) / src.H.sup.cost); src.revealT = Math.max(src.revealT, RULES.reveal); }
     emit({ type: 'hit', x: tgt.x, y: tgt.y, amt, tgt: tgt.id, team: tgt.team, src: src ? src.id : 0, kind });
     if (tgt.hp <= 0) die(tgt, src);
     return real;
   }
-  function heal(src, tgt, amt) { if (tgt.dead) return; const real = Math.min(amt, tgt.maxHp - tgt.hp); if (real <= 0) return; tgt.hp += real; if (src) src.stats.heal += real; emit({ type: 'heal', x: tgt.x, y: tgt.y, amt: Math.round(real), tgt: tgt.id }); }
+  function heal(src, tgt, amt) { if (tgt.dead) return; if (src && src.km > 1) amt = Math.round(amt); const real = Math.min(amt, tgt.maxHp - tgt.hp); if (real <= 0) return; tgt.hp += real; if (src) src.stats.heal += real; emit({ type: 'heal', x: tgt.x, y: tgt.y, amt: Math.round(real), tgt: tgt.id }); }
   function die(u, killer) {
     u.dead = true; u.hp = 0; u.respawnT = RULES.respawn; u.stats.deaths++; if (killer && killer !== u) killer.stats.kills++;
     const n = u.eggs; u.eggs = 0; u.air = u.knock = u.pull = u.dash = u.charge = u.poison = null; u.rageT = u.vanishT = u.stoneT = 0;
@@ -328,13 +329,13 @@ function createArena(o) {
     } else if (P.type === 'ring') {
       for (let i = 0; i < P.n; i++) { const a = u.face + i / P.n * TAU; bullet(u, u.x, u.y, Math.cos(a), Math.sin(a), Object.assign({ what: 'bat' }, P), 1); }
     } else if (P.type === 'heal') {
-      for (const v of S.units) if (v.team === u.team && !v.dead && dist(u, v) <= P.r) heal(u, v, P.heal);
+      for (const v of S.units) if (v.team === u.team && !v.dead && dist(u, v) <= P.r) heal(u, v, P.heal * u.km);
       S.fx.push({ type: 'healring', x: u.x, y: u.y, r: P.r, t: 0, T: .7, team: u.team });
     } else if (P.type === 'aura') {
-      for (const v of S.units) if (v.team === u.team && !v.dead && dist(u, v) <= P.r) { v.shieldT = Math.max(v.shieldT, P.shield); heal(u, v, P.heal); }
+      for (const v of S.units) if (v.team === u.team && !v.dead && dist(u, v) <= P.r) { v.shieldT = Math.max(v.shieldT, P.shield); heal(u, v, P.heal * u.km); }
       S.fx.push({ type: 'aura', x: u.x, y: u.y, r: P.r, t: 0, T: .7, team: u.team });
     } else if (P.type === 'rage') {
-      u.rageT = P.dur; heal(u, u, P.heal); S.fx.push({ type: 'quake', x: u.x, y: u.y, r: 1.4, t: 0, T: .4, team: u.team });
+      u.rageT = P.dur; heal(u, u, P.heal * u.km); S.fx.push({ type: 'quake', x: u.x, y: u.y, r: 1.4, t: 0, T: .4, team: u.team });
     } else if (P.type === 'vanish') {
       u.vanishT = P.dur; u.revealT = 0; S.fx.push({ type: 'poof', x: u.x, y: u.y, t: 0, T: .5 });
     } else if (P.type === 'yank') {
@@ -433,7 +434,7 @@ function createArena(o) {
     if (u.ammo < u.H.ammo) u.ammo = Math.min(u.H.ammo, u.ammo + dt / u.H.reload);
     u.calmT += dt; u.regT = Math.max(0, (u.regT || 0) - dt);
     if (u.calmT > RULES.regenWait && u.hp < u.maxHp && u.atkT > RULES.regenWait) {   // dopo 3 s senza colpire né essere colpiti la vita torna a scatti, uno al secondo, con il numero verde
-      if (u.regT <= 0) { const a = Math.min(u.maxHp - u.hp, u.maxHp * RULES.regenRate); u.hp += a; u.regT = 1; emit({ type: 'regen', x: u.x, y: u.y, amt: Math.round(a), tgt: u.id }); }
+      if (u.regT <= 0) { const a = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * RULES.regenRate)); u.hp += a; u.regT = 1; emit({ type: 'regen', x: u.x, y: u.y, amt: Math.round(a), tgt: u.id }); }
     }
     if (u.sup < 1 && RULES.supEvery) u.sup = Math.min(1, u.sup + dt / RULES.supEvery);   // la Super sale da sola, piano: chi combatte la carica molto prima
     let mx = 0, my = 0;

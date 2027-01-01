@@ -175,11 +175,39 @@ tr.me td{color:var(--gold2)}
 @media (max-height:430px){ .panel{padding:12px} h2{font-size:24px} .big{font-size:22px;padding:9px 12px} .big.alt{font-size:17px;padding:7px} }
 @media (max-width:640px){ .pick{grid-template-columns:minmax(0,1fr)} .cards{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none} }
 @media (prefers-reduced-motion:reduce){ #cover .load i,#rot .ph,#sHome *,#sHome *::after,.hfig,#hray{animation:none!important} }
+
+/* crescita: monete, livelli, frammenti, negozio, uova */
+#sPick .top,#sShop .top{position:relative;min-height:44px;margin-bottom:0}#sPick .top h2,#sShop .top h2{position:absolute;left:0;right:0;text-align:center;margin:0;pointer-events:none}
+.soldi{display:flex;gap:8px}.cur{display:flex;gap:6px;align-items:center;background:#120c22;border:2px solid #000;border-radius:999px;padding:4px 12px 4px 7px;font-family:var(--display);font-size:16px;color:var(--parch)}.cur svg,.po svg,.uo svg.m,.pz svg{width:20px;height:20px;flex:none}
+#sPick .pick{margin-top:8px}#sPick .cards{max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px)}
+.card .im{width:100%;height:50px;overflow:hidden;border-radius:8px 8px 0 0;display:flex;justify-content:center;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--rar) 45%,transparent),transparent 72%)}
+.card .im img{height:98px;margin-top:1px;object-fit:contain;object-position:top}.cards .card{padding:0 0 4px}.cards .card b{min-height:0;font-size:10.8px;white-space:nowrap;letter-spacing:-.2px}
+.card.no .im img{filter:brightness(.34) saturate(.45)}.card.no b{color:#b6abcd}
+.card .lv{position:absolute;left:3px;top:2px;min-width:19px;height:19px;border-radius:6px;background:var(--gold2);color:var(--ink);font:400 13px/17px var(--display);text-align:center;border:1.5px solid #000;padding:0 2px}.card .lk{position:absolute;right:5px;top:3px;width:13px;height:13px}
+.fx{position:relative;width:calc(100% - 12px);height:15px;border-radius:5px;background:#120c22;overflow:hidden;display:block}.fx i{position:absolute;inset:0 auto 0 0;background:#8a4ad0}.fx em{position:relative;display:block;text-align:center;font:900 10.5px/15px var(--body);color:#fff;white-space:nowrap}.fx.si i{background:#22793f}
+#sPick .info{gap:4px;padding:7px 12px 9px;align-self:start;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px)}#sPick .info p{font-size:12.5px;line-height:1.25;margin:0}#sPick .info .seg button{padding:4px;font-size:13px}#sPick .abtxt{min-height:0;font-size:12px!important}
+.ft{display:flex;gap:10px;align-items:center}.ft img{height:70px;width:66px;object-fit:contain;filter:drop-shadow(0 3px 6px #000)}.ft h3{margin:0}.ft>div{flex:1;min-width:0}.ft #pRole{font-size:13.5px;font-weight:800;display:block}.lvb{display:flex;align-items:center;gap:10px;margin-top:3px}.lvb b{font-family:var(--display);font-weight:400;color:var(--gold2);font-size:16px;white-space:nowrap}.lvb .fx{flex:1;height:18px}.lvb .fx em{line-height:18px;font-size:12px}
+.stat.s3{grid-template-columns:62px minmax(0,1fr) 92px;gap:0 8px;line-height:1.25}.s3 em{font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}.s3 small{color:#6fe08f;font-size:12px}.s3 .bar{position:relative}.s3 .bar u{position:absolute;top:0;bottom:0;background:#6fe08f}
+.du{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}#sPick .du .big{font-size:19px;padding:5px 8px}.po{background:#3ab86a!important;display:flex;align-items:center;justify-content:center;gap:8px}.po span{display:flex;gap:4px;align-items:center;font-size:17px}.big:disabled{background:#4a3f66!important;color:#e4dbf4;cursor:default;box-shadow:0 4px 0 var(--ink)!important;transform:none!important}#sPick .du .big.pic{font-size:14px;line-height:1.1}
+@keyframes lvUp{30%{transform:scale(1.18);filter:brightness(1.7) drop-shadow(0 0 14px #ffd35a)}}.ft img.su{animation:lvUp .6s}
+.ng{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(800px,100%);margin:0 auto 9px}.ng .seg{width:270px}.pb{font:800 14px var(--body);color:#d8c4ff;text-decoration:underline;background:none;border:0;cursor:pointer;min-height:44px;padding:0 6px}
+.uv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(800px,100%);margin:0 auto}.uo{border:3px solid #000;border-top:4px solid var(--rar);border-radius:14px;background:linear-gradient(#3a2a5a,#1c1430);box-shadow:0 4px 0 #000;display:flex;flex-direction:column;align-items:center;padding:4px 10px 8px;gap:1px;min-width:0}
+.uo .ui{height:118px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--rar) 55%,transparent),transparent 68%)}.uo .ui svg,.uo .ui img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}.uo .ui img{height:112px;max-width:100%;object-fit:contain}.uo b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--parch);text-shadow:0 2px 0 #000;margin-top:5px;white-space:nowrap}.uo small{font-size:13px;font-weight:800;color:#cbb8e6;text-align:center}.uo .big{font-size:20px;padding:6px;margin-top:7px;display:flex;gap:7px;align-items:center;justify-content:center;min-height:42px}.uo .big.gr{background:#3ab86a}.uo .big:disabled{font-size:15px}
+.ga{font-size:14px;font-weight:800;margin:9px 0 0;color:var(--parch);text-align:center}.pr2{width:min(640px,100%);margin:0 auto;padding:8px 14px!important}.pr2 td,.pr2 th{padding:3px 6px}.pr2 p{font-size:12.5px;line-height:1.35;margin:6px 0 0}
+#sEgg{align-items:center;justify-content:center;gap:8px;--rc:#a8b4c0;cursor:pointer;text-align:center}#sEgg .uu{position:relative;height:200px;display:grid;place-items:center;cursor:pointer;background:none;border:0;padding:0 60px}#sEgg .uu::before{content:"";position:absolute;inset:-50px;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 75%,transparent),transparent 66%)}#sEgg .uu svg{position:relative;height:190px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+#sEgg .rn{font:400 30px var(--display);color:var(--rc);text-shadow:0 3px 0 #000;min-height:38px;margin:0}#sEgg .tr{animation:uoT .36s}@keyframes uoT{20%{transform:rotate(-11deg) scale(1.06)}45%{transform:rotate(10deg) scale(1.08)}70%{transform:rotate(-6deg)}}
+.pr{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap}.pz{min-width:104px;border:3px solid #000;border-top:4px solid var(--rar,#ffd35a);border-radius:12px;background:linear-gradient(#3a2a5a,#1c1430);box-shadow:0 3px 0 #000;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;animation:pz .4s cubic-bezier(.2,1.5,.4,1) both}.pz img{height:82px;max-width:100px;object-fit:contain}.pz svg{width:38px!important;height:38px!important}.pz b{font:400 18px var(--display);color:var(--gold2)}.pz small{font-size:12.5px;font-weight:800;color:#e0d2f4;max-width:120px}.pz.nv{min-width:150px;background:linear-gradient(#7a4ab8,#2e1d4e);box-shadow:0 3px 0 #000,0 0 26px color-mix(in srgb,var(--rar) 65%,transparent)}.pz.nv img{height:136px;max-width:150px}@keyframes pz{from{transform:scale(.3);opacity:0}}
+#sEgg .big{width:auto;min-width:200px}.hr2{display:flex;gap:8px}#bShop{position:relative}.pal::after{content:"";position:absolute;right:-6px;top:-6px;width:13px;height:13px;border-radius:50%;background:#ff3b3b;border:2px solid #000}
+.gu{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.gu span{display:flex;gap:5px;align-items:center;background:#120c22;border:2px solid #000;border-radius:999px;padding:3px 11px 3px 7px;font-weight:900;font-size:13.5px;color:var(--parch)}.gu svg,.gu img{width:18px;height:20px;object-fit:cover;object-position:top}.gu .nv{background:#6a3aa8}
+@media (max-height:384px){.ng{margin-bottom:4px}.uo .ui{height:98px}.uo .ui svg{height:88px}.uo .ui img{height:94px}.uo b{margin-top:2px}.uo .big{margin-top:4px;min-height:38px;padding:4px}.ga{margin-top:6px;font-size:13px}.pr2 td,.pr2 th{padding:2px 6px;font-size:13px}}
+@media (max-width:640px){.uv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#sEgg .tr,.pz,.ft img.su{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="hbg" aria-hidden="true"></canvas><canvas id="hray" aria-hidden="true"></canvas><div id="hscene" aria-hidden="true"></div><canvas id="hcv" aria-hidden="true"></canvas>
 <canvas id="cv" aria-label="Il campo di battaglia"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="iOro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd34f" stroke="#a8601c" stroke-width="2.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#e09a2c" stroke-width="2"/></symbol><symbol id="iRub" viewBox="0 0 24 24"><path d="M6 3h12l5 7-11 12L1 10Z" fill="#ff4a68" stroke="#6a0e28" stroke-width="1.5"/><path d="M6 3h12l-6 7Z" fill="#ffa0b0"/><path d="M1 10h11v12Z" fill="#e02a4c"/></symbol><symbol id="iLuc" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#f5e6c4" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#f5e6c4"/></symbol></svg>
 
 <div id="cover" role="status" aria-live="polite">
   <div class="logo" aria-hidden="true"><span>Dragon</span><b>Arena</b></div>
@@ -199,26 +227,42 @@ tr.me td{color:var(--gold2)}
   <div class="hLinks"><a href="https://mattialamarca999-source.github.io/Dragon-war/">Torna a Dragon War</a><a href="https://mattialamarca999-source.github.io/Dragon-war/privacy.html">Privacy</a><a href="https://mattialamarca999-source.github.io/Dragon-war/termini.html">Termini</a></div>
   <button class="heroSpot" id="heroSpot" aria-label="Il tuo cattivo: tocca per cambiarlo"></button>
   <div class="hBottom">
-    <div class="hInfo"><div class="rl">Il tuo cattivo: <b id="myName"></b></div><button class="big alt" id="bPick">Cattivi</button></div>
+    <div class="hInfo"><div class="rl">Il tuo cattivo: <b id="myName"></b></div><div class="hr2"><button class="big alt" id="bPick">Cattivi</button><button class="big alt" id="bShop">Negozio</button></div></div>
     <div class="hPlay"><button class="play" id="bPlay"><b>Gioca</b><small>Ruba le uova · 3 contro 3</small></button></div>
     <div class="hSide"><button class="big alt" id="bHelp">Come si gioca</button></div>
   </div>
 </section>
 
 <section id="sPick" class="scr" hidden aria-label="Scegli il cattivo">
-  <div class="top"><button class="ib" id="pickBack" aria-label="Indietro">‹</button><h2>Scegli il cattivo</h2><span style="width:44px"></span></div>
+  <div class="top"><button class="ib" id="pickBack" aria-label="Indietro">‹</button><h2>Scegli il cattivo</h2><div class="soldi" aria-label="Oro e Rubini"><span class="cur"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iOro"/></svg><span class="nOro">0</span></span><span class="cur"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iRub"/></svg><span class="nRub">0</span></span></div></div>
   <div class="pick">
     <div class="cards" id="cards" role="group" aria-label="Cattivi"></div>
     <div class="panel info">
-      <div class="hd"><h3 id="pName"></h3><span class="muted" id="pRole"></span></div>
-      <div class="stat"><span>Vita</span><div class="bar"><i id="pHp"></i></div><span>Velocità</span><div class="bar"><i id="pSpd"></i></div><span>Gittata</span><div class="bar"><i id="pRng"></i></div></div>
+      <div class="ft"><img id="pImg" alt=""><div><h3 id="pName"></h3><span class="muted" id="pRole"></span><div class="lvb"><b id="pLv"></b><span class="fx" id="pFr"><i></i><em></em></span></div></div></div>
+      <div class="stat s3" id="pStat"></div>
       <p><b style="color:var(--gold2)">Attacco:</b> <span id="pAtk"></span></p>
       <p><b style="color:var(--gold2)">Super:</b> <span id="pSup"></span></p>
       <div class="seg" id="abils" role="group" aria-label="Abilità (3 volte per partita)"></div>
       <p class="abtxt" id="abTxt"></p>
-      <button class="big" id="pickOk">Scegli</button>
+      <div class="du"><button class="big po" id="pUp">Potenzia <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iOro"/></svg><span id="pCosto"></span></span></button><button class="big" id="pickOk">Scegli</button></div>
     </div>
   </div>
+</section>
+
+<section id="sShop" class="scr" hidden aria-label="Negozio">
+  <div class="top"><button class="ib" id="shopBack" aria-label="Indietro">‹</button><h2>Negozio</h2><div class="soldi" aria-label="Oro e Rubini"><span class="cur"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iOro"/></svg><span class="nOro">0</span></span><span class="cur"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iRub"/></svg><span class="nRub">0</span></span></div></div>
+  <div class="ng" style="margin-top:8px"><div class="seg" id="shTab" role="group" aria-label="Reparti"></div><button class="pb" id="shProb">Probabilità delle uova</button></div>
+  <div class="uv" id="shUova"></div>
+  <div class="panel pr2" id="shTabP" hidden></div>
+  <p class="ga" id="shGar"></p>
+</section>
+
+<section id="sEgg" class="scr" hidden aria-label="Uovo">
+  <p class="rn" id="egN" role="status"></p>
+  <button class="uu" id="egU" aria-label="Tocca l'uovo per aprirlo"></button>
+  <div class="pr" id="egP" hidden></div>
+  <p class="muted" id="egT"></p>
+  <button class="big" id="egOk" hidden>Bene!</button>
 </section>
 
 <section id="sHelp" class="scr" hidden aria-label="Come si gioca">
@@ -235,6 +279,8 @@ tr.me td{color:var(--gold2)}
     </ul>
     <h3>Con tastiera e mouse</h3>
     <ul><li>W A S D o frecce per muoverti, clic sinistro per colpire verso il puntatore, clic destro o E per il super, Q o Spazio per l'abilità, Esc per la pausa.</li></ul>
+    <h3>Cattivi e livelli</h3>
+    <p>Si comincia con 3 cattivi, gli altri si trovano nelle uova o coi frammenti. A fine partita vinci oro e frammenti, anche se perdi. Con l'oro potenzi un cattivo: ogni livello dà il 4% in più di vita, danno e Super, fino al livello 10. Dal livello 5 servono anche i suoi frammenti. I Rubini arrivano ogni 25 trofei nuovi e dalle uova. Anche i bot crescono coi tuoi trofei.</p>
     <h3>Cespugli</h3>
     <p>Nei cespugli i nemici non ti vedono, finché non ti vengono vicino o finché non colpisci.</p>
   </div>
@@ -255,8 +301,8 @@ tr.me td{color:var(--gold2)}
     <div><h3>Qualità grafica</h3><div class="seg" id="sQ" role="group" aria-label="Qualità grafica"></div><p class="muted" style="font-size:13px;margin-top:6px">«Auto» abbassa la risoluzione se il telefono fa fatica, solo tra una partita e l'altra.</p></div>
     <div class="links" style="justify-content:flex-start"><a href="https://mattialamarca999-source.github.io/Dragon-war/privacy.html">Privacy</a><a href="https://mattialamarca999-source.github.io/Dragon-war/termini.html">Termini e condizioni</a><a href="https://mattialamarca999-source.github.io/Dragon-war/">Torna a Dragon War</a></div>
     <button class="big alt danger" id="bWipe">Cancella i progressi di Arena</button>
-    <div class="confirm" id="wipeBox" hidden><p>Cancello trofei, scelte e impostazioni di Arena da questo telefono? Dragon War non viene toccato.</p><div class="row"><button class="big alt danger" id="wipeYes">Sì, cancella</button><button class="big alt" id="wipeNo">No</button></div></div>
-    <p class="muted" style="font-size:13px">Arena salva solo su questo telefono: trofei, cattivo scelto e impostazioni. Niente account, niente pubblicità, niente acquisti.</p>
+    <div class="confirm" id="wipeBox" hidden><p>Cancello trofei, cattivi, livelli, oro, Rubini e impostazioni di Arena da questo telefono? Dragon War non viene toccato.</p><div class="row"><button class="big alt danger" id="wipeYes">Sì, cancella</button><button class="big alt" id="wipeNo">No</button></div></div>
+    <p class="muted" style="font-size:13px">Arena salva solo su questo telefono: trofei, cattivi, livelli, oro, Rubini e impostazioni. Niente account, niente pubblicità. Oro e Rubini si vincono giocando: niente acquisti con soldi veri.</p>
   </div>
 </section>
 
@@ -276,6 +322,7 @@ tr.me td{color:var(--gold2)}
       <h1 id="endT"></h1>
       <p class="muted" id="endWhy"></p>
       <div class="row" style="justify-content:center;align-items:center;flex-wrap:nowrap"><div class="trof" aria-label="Trofei" style="flex:0 0 auto"><i aria-hidden="true"></i><span id="endTrof"></span></div><span class="dl" id="endDl" style="flex:0 0 auto"></span></div>
+      <div class="gu" id="endPr" aria-label="Premi"></div>
       <div class="row"><button class="big" id="bAgain">Gioca ancora</button><button class="big alt" id="bMenu">Menu</button></div>
     </div>
     <div class="panel tw"><table><thead><tr><th>Cattivo</th><th>Uova</th><th>Sconfitti</th><th>Danni</th><th>Cure</th></tr></thead><tbody id="endTab"></tbody></table></div>
@@ -290,6 +337,7 @@ tr.me td{color:var(--gold2)}
 <script src="g3-drago.js"></script>
 <script src="g3-catt.js"></script>
 <script src="g3.js"></script>
+<script src="crescita.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
