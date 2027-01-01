@@ -8,7 +8,7 @@ const QS = new URLSearchParams(location.search), DEMO = QS.has('demo'), FAST = Q
 const SKEY = 'dwa_save', SET0 = { mus: .7, sfx: 1, vib: true, fps: false, diff: 'normale', q: 'auto', qAuto: 1, cam: 'dito', alt: 0, dist: 1, sens: 1, mira: true, tre: true };   // si parte un filo sotto la risoluzione piena: se il telefono va bene, sale da sola
 function loadSave() { try { const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const save = Object.assign({ v: 1, trophies: 0, pick: 'lupo', abil: 'cura', games: 0, wins: 0, tut: 0 }, loadSave());
-save.set = Object.assign({}, SET0, save.set || {}); CR.prepara(save);
+const nuovaVista = !save.set || save.set.vis !== 2; save.set = Object.assign({}, SET0, save.set || {}); if (nuovaVista) { save.set.vis = 2; save.set.dist = 1; } CR.prepara(save);   // 1 gennaio: telecamera molto più lontana, la distanza riparte dal centro
 if (!HE[save.pick]) save.pick = 'lupo'; if (!A.ABILITIES[save.abil]) save.abil = 'cura'; if (!A.DIFF[save.set.diff]) save.set.diff = 'normale';
 const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} };
 
@@ -411,7 +411,7 @@ function startMatch(opt = {}) {
   const lb = CR.livBot(save, teams[0][0]), levels = opt.levels || (DEMO ? null : [[CR.liv(save, teams[0][0]), lb, lb], [lb, lb, lb]]);   // i bot crescono coi trofei
   const S = A.createArena({ seed, teams, levels, human: !DEMO && opt.human !== false, abil: save.abil, diff: opt.diff || save.set.diff, allyDiff: 'normale' });
   const me = S.units[0];
-  VIS.yaw = 0; VIS.dy = 0; if (TRE) G3.reset();
+  VIS.yaw = VIS.yT = VIS.yP = VIS.vY = 0; VIS.dy = 0; if (TRE) G3.reset();
   match = { S, me, seed, cam: { x: S.m.W / 2, y: me.y - 1 }, acc: 0, last: 0, count: FAST ? 0 : 3.2, paused: false, bgKey: '', bgs: {}, bgJobs: [], fx: [], nums: [], toasts: [], over: 0, endT: 0, shake: 0,
     perf: { ft: [], work: [], n: 0, t0: 0 }, tut: save.tut ? 0 : 1, tutMove: 0, tutAim: 0, labels: new Map(), deadT: 0, holdLast: -1 };
   for (const k of new Set(teams.flat())) prepHero(k, HE[k].h * TS);
@@ -498,7 +498,7 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { inp.mouse.x = e.clientX; inp.mouse.y = e.clientY; }
   const p = inp.ptr.get(e.pointerId); if (!p) return;
   const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : null, last = ev && ev.length ? ev[ev.length - 1] : e; p.x = last.clientX; p.y = last.clientY;
-  if (p.role === 'gira') { giraCon(p.x - p.lx, p.y - p.ly); p.lx = p.x; p.ly = p.y; }
+  if (p.role === 'gira') { const n = last.timeStamp || e.timeStamp; giraCon(p.x - p.lx, n - (p.tm || n - 16)); p.tm = n; p.lx = p.x; p.ly = p.y; }
 }, { passive: true });
 function ptrEnd(e) { const p = inp.ptr.get(e.pointerId); if (!p) return; inp.ptr.delete(e.pointerId); if (p.role === 'gira' && p.fuoco && !p.fatto && match) { inp.fire = { v: tiro(false), t: performance.now() }; match.tutAim = 1; } if (e.type === 'pointerup' && (p.role === 'aim' || p.role === 'sup')) aimRelease(p); }
 cv.addEventListener('pointerup', ptrEnd, { passive: true }); cv.addEventListener('pointercancel', ptrEnd, { passive: true });
@@ -1019,9 +1019,16 @@ function hudDraw(M, dt, t) {
   g.textBaseline = 'alphabetic';
 }
 // ================= terza persona: telecamera, mira e tutto quello che si scrive sopra il 3D =================
-const VIS = { yaw: 0, q: 1, sum: 0, n: 0, giu: 0, ok: 0, x: 0, y: 0, bers: null }, col = () => save.set.cam === 'dito';   // yaw 0 = si guarda verso la base avversaria
+const VIS = { yaw: 0, yT: 0, yP: 0, vY: 0, q: 1, sum: 0, n: 0, giu: 0, ok: 0, x: 0, y: 0, bers: null }, col = () => save.set.cam === 'dito';   // yaw 0 = si guarda verso la base avversaria
 const angD = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
-function giraCon(dx) { VIS.yaw = (VIS.yaw + dx / VW * 4.2 * save.set.sens) % TAU; }
+// il dito sposta il traguardo (VIS.yT); la telecamera ci arriva morbida e, quando stacchi, continua ancora un attimo
+function giraCon(dx, ms) { const v = Math.abs(dx) / Math.max(4, ms || 16); VIS.yT += dx / VW * 4.4 * save.set.sens * (1 + Math.min(.45, v * .3)); }
+function giraTick(dt) {
+  let dito = null; for (const p of inp.ptr.values()) if (p.role === 'gira') dito = p; const h = Math.max(dt, .004);
+  if (dito) { const v = (VIS.yT - VIS.yP) / h; VIS.vY += (v - VIS.vY) * (1 - Math.exp(-dt * 16)); if (dito.fuoco) VIS.vY *= .2; VIS.vY = Math.max(-6, Math.min(6, VIS.vY)); }
+  else if (col() && Math.abs(VIS.vY) > .9) { VIS.yT += (VIS.vY - Math.sign(VIS.vY) * .9) * dt; VIS.vY *= Math.exp(-dt * 8); } else VIS.vY = 0;   // piano: si ferma dove lo lasci; veloce: scivola un attimo
+  VIS.yP = VIS.yT; VIS.yaw += (VIS.yT - VIS.yaw) * (1 - Math.exp(-dt * 20));
+}
 function bersaglio(sup) {                                    // mira assistita: chi hai davanti e a tiro
   const M = match, S = M.S, me = M.me, P = sup ? me.H.sup : me.H.atk, R = (P.range || 3) + (P.type === 'melee' ? .7 : .4); let best = null, bs = 1e9;
   for (const u of S.units) { if (u.team === me.team || u.dead || !S.visibleTo(0, u)) continue; const dx = u.x - me.x, dy = u.y - me.y, d = Math.hypot(dx, dy); if (d > R) continue; const a = Math.abs(angD(Math.atan2(dx, -dy), VIS.yaw)); if (col() && a > .85 && d > 1.1) continue; const k = d * (1 + a * (col() ? 1.6 : .25)); if (k < bs) { bs = k; best = u; } }
@@ -1068,9 +1075,10 @@ function render3(M, dt, al, now) {
   // qualità dal vivo: se per quasi un secondo va piano si scende di un gradino, subito
   const qs = save.set.q; if (qs !== 'auto') VIS.q = qs === 'alta' ? 0 : qs === 'media' ? 2 : 3; else if (dt < .1) { VIS.sum += dt; VIS.n++; if (VIS.n >= 45) { const m = VIS.sum / VIS.n * 1000; if (m > 21.5 && VIS.q < 3) { VIS.q++; VIS.giu = 1; VIS.ok = 0; } else if (m < 17.3 && !VIS.giu && VIS.q > 0 && ++VIS.ok >= 8) { VIS.q--; VIS.ok = 0; } VIS.sum = VIS.n = 0; } }
   const px = me.dead ? S.m.spawns[0][me.slot][0] : me.px + (me.x - me.px) * al, py = me.dead ? S.m.spawns[0][me.slot][1] : me.py + (me.y - me.py) * al;
-  if (M.cam3 !== 1) { VIS.x = px; VIS.y = py; M.cam3 = 1; } if (me.dead) { VIS.yaw += angD(0, VIS.yaw) * (1 - Math.exp(-dt * 4)); }
-  const k = 1 - Math.exp(-dt * (me.air ? 9 : 18)), ox = VIS.x, oy = VIS.y; VIS.x += (px - VIS.x) * k; VIS.y += (py - VIS.y) * k; M.cam.x = VIS.x; M.cam.y = VIS.y;
-  if ((!col() || DEMO) && me.moving && !me.air && !M.paused) { const d = angD(Math.atan2(me.x - me.px, -(me.y - me.py)), VIS.yaw); if (Math.hypot(me.x - me.px, me.y - me.py) > .004) VIS.yaw += Math.sin(d) * 1.9 * save.set.sens * dt * (Math.abs(d) > 2.5 ? .3 : 1); }   // gira da sola: segue la strada che fai
+  if (M.cam3 !== 1) { VIS.x = px; VIS.y = py; M.cam3 = 1; } if (me.dead) { VIS.yT += angD(0, VIS.yT) * (1 - Math.exp(-dt * 4)); VIS.vY = 0; VIS.yP = VIS.yT; }
+  const k = 1 - Math.exp(-dt * (me.air ? 7 : 12)), ox = VIS.x, oy = VIS.y; VIS.x += (px - VIS.x) * k; VIS.y += (py - VIS.y) * k; M.cam.x = VIS.x; M.cam.y = VIS.y;
+  if ((!col() || DEMO) && me.moving && !me.air && !M.paused) { const d = angD(Math.atan2(me.x - me.px, -(me.y - me.py)), VIS.yaw); if (Math.hypot(me.x - me.px, me.y - me.py) > .004) VIS.yT += Math.sin(d) * 1.9 * save.set.sens * dt * (Math.abs(d) > 2.5 ? .3 : 1); }   // gira da sola: segue la strada che fai
+  giraTick(dt);
   const sh = M.shake > 0 ? M.shake * .25 : 0; M.shake = Math.max(0, M.shake - dt); const rs = Math.min(DPR, G3.scala(VIS.q));
   G3.camera({ x: VIS.x + (sh ? (Math.random() - .5) * sh : 0), y: VIS.y + (sh ? (Math.random() - .5) * sh : 0), yaw: VIS.yaw, alt: +save.set.alt, dist: +save.set.dist }, VW, VH);
   G3.disegna(S, A, rngOf, al, t, dt, lightAt(S.t), u => S.visibleTo(0, u), { u: me, x: px, y: py }, VIS.q, Math.round(VW * rs), Math.round(VH * rs));

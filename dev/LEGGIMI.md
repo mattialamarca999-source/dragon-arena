@@ -122,3 +122,8 @@ Misure del 23 dicembre 2026 (telefono in orizzontale 844×390):
 - Ritratti in `src/fig/` fatti dai modelli 3D: `tools/figure3.js`, poi `tools/ritaglia.py`.
 - Prove: `tools/livelli.js` (quanto pesa un livello), `tools/carriera.js` (carriere simulate e probabilità delle uova), `tools/crescita3.js` (schermate e salvataggio).
 - Misure: un livello di differenza vale circa 2 punti sulle vittorie. Giocatore medio: Lupo al 5 in 21 partite, al 10 in 186; tutti i comuni in 71, tutti e 18 in 259.
+
+## Telecamera lontana e comando morbido (1 gennaio 2027, chiesto da Mattia)
+- `api.camera`: distanza di base 8,8 (prima 3,05) e un po' più alta; cursore «Distanza» da metà a 1,6 volte. `save.set.vis = 2` segna chi ha già avuto la distanza riportata al centro.
+- `DAVANTI` in g3.js: alberi e tronchi tra la telecamera e il tuo cattivo spariscono; nebbia e toni si misurano dal personaggio (`uLon`), non dalla telecamera.
+- Comando: il dito sposta il traguardo `VIS.yT`, `giraTick` ci arriva morbido; se giri veloce scivola un attimo dopo lo stacco, se giri piano si ferma lì; partendo dal tasto d'attacco non scivola. Misura: `tools/giro.js`.
